@@ -1207,6 +1207,17 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     validar cuál representa a cada municipio con la Dra. Galindo y confirmar con Jurídico la
     reproducción de obras de autores vivos.
 
+47. **Instalador de Office: firma digital para que SmartScreen no lo bloquee** (abierto 30 nov
+    2026, reporte de un usuario con video). Edge mostraba "no se descarga habitualmente… Editor:
+    Desconocido" con "Eliminar" como botón principal; el usuario lo bajó 5 veces. No es virus: es
+    reputación. El `.exe` no lleva firma y cada versión nueva (v4.2, 24 nov) arranca sin
+    reputación. Hecho: la guía de `otde.html` explica los dos avisos (descarga y apertura).
+    Pendiente: 1) Jorge sube el `.exe` al portal de envíos de Microsoft (WDSI, "Submit a file" como
+    desarrollador de software, falso positivo de SmartScreen); 2) evaluar con costo real un
+    certificado de firma de código a nombre de la institución o el servicio de firma en la nube de
+    Microsoft (confirmar si acepta organizaciones de México). Mientras no haya firma: no cambiar el
+    `.exe` sin necesidad, porque cada cambio reinicia la reputación.
+
 Los 3 backends de Correo/Mantenimiento/Asesorías ya se desplegaron (6 ago 2026) — ver
 `docs/BITACORA.md` para el detalle. Ver `CLAUDE.md` §"Pendientes vigentes" para lo que sigue
 abierto de esa entrega (decisión de notificación de cierre de ticket, limpieza de función
