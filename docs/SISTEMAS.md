@@ -1193,6 +1193,24 @@ arquitectura completo en `docs/ARCHITECTURE.md §16`. Resumen operativo:
 - **Función de quien pide (ROADMAP 42):** se salió del compromiso describiendo los beneficiarios
   por escuelas, zonas y sectores en la Bitácora. El campo `Función` en los otros 4 trámites
   sigue sin construir.
+- **Repetidas y atendidas por otro medio (30 nov 2026, v38):** había 33 solicitudes en "Solicitud
+  recibida" y solo 6 seguían en trámite de verdad. Dos cambios, decididos por Jorge:
+  - **"Duplicada" cierra sin correo** (`SEG_MOTIVOS_SIN_AVISO` en `Seguimiento.gs`): pone
+    "Rechazada" y "Rechazo notificado" = `No (sin aviso)`. "No corresponde a nuestro nivel",
+    "Datos incorrectos" y "Otro" siguen avisando.
+  - **Estado nuevo "Atendida por otro medio"** (llamada o WhatsApp) en las 5 hojas: anota
+    "Fecha de entrega" si está vacía, no manda nada, y cuenta como atendida en el concentrado
+    (fila "De ellas, por llamada o WhatsApp", NP = "Otro medio", nunca "sin NP") y en
+    `?action=correoMes`. Mientras la fila esté en ese estado, llenar usuario/contraseña no manda
+    credenciales (`segEsOtroMedio_()` en los 5 `*RevisarEdicion`); regresarla a "Solicitud
+    recibida" sin "Usuario enviado" borra la fecha. El resumen semanal ya no la cuenta como
+    "entregada sin NP".
+  - Probado en Node (26 casos) y con `revisor-apps-script`; publicado con `desplegar.sh` (código
+    idéntico al repo). Rezago cerrado el mismo día: 10 duplicadas y 3 por otro medio escritas por
+    la API (sin correo; entran al periodo de diciembre), y 8 "no corresponde" elegidas en la hoja
+    desde Chrome para que corriera el `onEdit` (salieron los 8 avisos). "Aplicar validación y
+    semáforo" ya corrido: la lista nueva está en las 5 hojas. Una escritura por la API no dispara
+    el `onEdit`: para cerrar con aviso, elegir en la hoja.
 
 ### Mantenimiento (página propia desde el 27 ago 2026, ver `mantenimiento.html`)
 Ya no es solo texto ("solicita por oficio y vía estructura") — formulario "Solicitar

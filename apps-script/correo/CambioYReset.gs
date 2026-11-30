@@ -101,7 +101,7 @@ function cambioResetObtenerHoja() {
 // Usuario enviado/Fecha de entrega/Estado general. Contraseña asignada (la
 // que Marcos llena a mano para disparar el correo) se deja libre a
 // propósito. Utilidades compartidas en Config.gs. ──
-const CAMBIORESET_COLORES_ESTADO = { 'Solicitud recibida': '#e5e7eb', 'Cuenta entregada': '#d1fae5', 'Rechazada': '#fee2e2' };
+const CAMBIORESET_COLORES_ESTADO = { 'Solicitud recibida': '#e5e7eb', 'Cuenta entregada': '#d1fae5', 'Atendida por otro medio': '#d1fae5', 'Rechazada': '#fee2e2' };
 
 function cambioResetAplicarSemaforoYProteccion_(hoja) {
   const col = function (n) { return colCorreo_(hoja, n); };
@@ -115,7 +115,7 @@ function cambioResetAplicarSemaforoYProteccion_(hoja) {
 // altaAplicarValidacionEstado() en Alta.gs — ver ese comentario). ──
 function cambioResetAplicarValidacionEstado(hoja) {
   const regla = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['Solicitud recibida', 'Cuenta entregada', 'Rechazada'], true)
+    .requireValueInList(['Solicitud recibida', 'Cuenta entregada', 'Atendida por otro medio', 'Rechazada'], true)
     .setAllowInvalid(false)
     .build();
   hoja.getRange(2, colCorreo_(hoja, 'Estado general'), 1000, 1).setDataValidation(regla);
@@ -191,6 +191,9 @@ function cambioResetRevisarEdicion(e) {
 
   for (let f = filaInicio; f < filaInicio + numFilas; f++) {
     if (f === 1) continue;
+    // Atendida por llamada o WhatsApp (Seguimiento.gs): no se manda nada aunque se
+    // llenen los datos; para mandarlos, primero regresar a "Solicitud recibida".
+    if (segEsOtroMedio_(hoja.getRange(f, idxEstado + 1).getValue())) continue;
 
     const password = (hoja.getRange(f, idxPassword + 1).getValue() || '').toString().trim();
     const yaEnviado = esAfirmativo(hoja.getRange(f, idxEnviado + 1).getValue());

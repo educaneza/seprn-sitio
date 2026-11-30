@@ -144,12 +144,13 @@ function concSpec_(mes, d, rango, hoja) {
     bloques: [
       { tipo: 'seccion', texto: 'Cifras del periodo' },
       { tipo: 'cifras', filas: [
-        ['Atendidas en el periodo', d.atendidas.length, 'Con fecha de entrega en el periodo (incluye solicitudes recibidas antes).'],
+        ['Atendidas en el periodo', d.atendidas.length, 'Con fecha de entrega en el periodo (incluye solicitudes recibidas antes).']
+      ].concat(concFilaOtroMedio_(d)).concat([
         ['Recibidas en el periodo', d.recibidas, 'Solicitudes nuevas en la Oficina Virtual OTDE.'],
-        ['Recibidas en el periodo y rechazadas', d.rechazadas, 'No corresponden al nivel o les faltó información.'],
+        ['Recibidas en el periodo y rechazadas', d.rechazadas, 'Repetidas, de otro nivel o con datos incompletos.'],
         ['Recibidas en el periodo y en proceso', d.enProceso, 'En trámite ante SIGEE al generar el concentrado.'],
         ['Pendientes (todos los meses)', d.pendientesTotal, 'Sin entrega ni rechazo, de cualquier mes, al generar el concentrado.']
-      ] },
+      ]) },
       { tipo: 'seccion', texto: 'Solicitudes atendidas por tipo y por sector' },
       { tipo: 'dosTablas',
         izq: { encabezados: ['Tipo', 'Atendidas'], filas: Object.keys(d.porTipo).map(function (t) { return [t, d.porTipo[t]]; }) },
@@ -207,6 +208,13 @@ function concCarpeta_() {
   return carpeta;
 }
 
+// Renglón "De ellas, por llamada o WhatsApp" de las cifras: solo si hubo alguna.
+function concFilaOtroMedio_(d) {
+  return d.otroMedio
+    ? [['De ellas, por llamada o WhatsApp', d.otroMedio, 'Resueltas directamente con la persona, sin trámite en SIGEE.']]
+    : [];
+}
+
 // Cifras y lista de atendidas del periodo ({desde, hasta} en AAAA-MM-DD),
 // leyendo las 5 hojas por encabezado.
 function concLeerMes_(ss, rango) {
@@ -217,7 +225,7 @@ function concLeerMes_(ss, rango) {
     return dia >= rango.desde && dia <= rango.hasta;
   };
   const txt = function (v) { return String(v == null ? '' : v).trim(); };
-  const res = { recibidas: 0, rechazadas: 0, enProceso: 0, pendientesTotal: 0, atendidas: [], porTipo: {}, porSector: {} };
+  const res = { recibidas: 0, rechazadas: 0, enProceso: 0, pendientesTotal: 0, otroMedio: 0, atendidas: [], porTipo: {}, porSector: {} };
 
   concTipos_().forEach(function (t) {
     res.porTipo[t[1]] = 0;
@@ -245,6 +253,10 @@ function concLeerMes_(ss, rango) {
       const sector = txt(val(fila, 'Sector')) || 'Sin sector';
       res.porTipo[t[1]]++;
       res.porSector[sector] = (res.porSector[sector] || 0) + 1;
+      // Atendida por llamada o WhatsApp (Seguimiento.gs, 30 nov 2026): cuenta como
+      // atendida pero no pasó por SIGEE, así que no se marca como "sin NP".
+      const otroMedio = /otro medio/i.test(txt(val(fila, 'Estado general')));
+      if (otroMedio) res.otroMedio++;
       res.atendidas.push({
         folio: txt(val(fila, 'Folio')).toUpperCase(),
         tipo: t[1],
@@ -254,7 +266,7 @@ function concLeerMes_(ss, rango) {
         sector: sector,
         zona: txt(val(fila, 'Zona')),
         funcion: t[0] === HOJA_ALTA ? txt(val(fila, 'Función')) : '',
-        np: txt(val(fila, 'NP SIGEE')).replace(/^#/, '')
+        np: otroMedio ? 'Otro medio' : txt(val(fila, 'NP SIGEE')).replace(/^#/, '')
       });
     });
   });
@@ -305,12 +317,13 @@ function concArmarHoja_(ss, mes, d, rango) {
   titulo(fila, 'Cifras del periodo');
   fila++;
   const cifras = [
-    ['Atendidas en el periodo', d.atendidas.length, 'Con fecha de entrega en el periodo (incluye solicitudes recibidas antes).'],
+    ['Atendidas en el periodo', d.atendidas.length, 'Con fecha de entrega en el periodo (incluye solicitudes recibidas antes).']
+  ].concat(concFilaOtroMedio_(d)).concat([
     ['Recibidas en el periodo', d.recibidas, 'Solicitudes nuevas en la Oficina Virtual OTDE.'],
-    ['Recibidas en el periodo y rechazadas', d.rechazadas, 'No corresponden al nivel o les faltó información.'],
+    ['Recibidas en el periodo y rechazadas', d.rechazadas, 'Repetidas, de otro nivel o con datos incompletos.'],
     ['Recibidas en el periodo y en proceso', d.enProceso, 'En trámite ante SIGEE al generar el concentrado.'],
     ['Pendientes (todos los meses)', d.pendientesTotal, 'Sin entrega ni rechazo, de cualquier mes, al generar el concentrado.']
-  ];
+  ]);
   hoja.getRange(fila, 1, cifras.length, 3).setValues(cifras);
   hoja.getRange(fila, 2, cifras.length, 1).setFontWeight('bold').setFontSize(12).setFontColor('#9F2241').setHorizontalAlignment('center');
   cifras.forEach(function (c, k) { hoja.getRange(fila + k, 3, 1, CONC_COLUMNAS - 2).merge().setFontColor(CONC_GRIS).setFontSize(9); });

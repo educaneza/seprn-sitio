@@ -16,6 +16,23 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-11-30 · Correo: duplicadas sin aviso, estado "Atendida por otro medio" y rezago cerrado
+
+| | |
+|---|---|
+| **Fecha** | 2026-11-30 |
+| **Sesión** | Jorge: en Correo había solicitudes que parecían pendientes pero ya estaban resueltas; la mayoría repetidas y unas pocas atendidas por llamada o WhatsApp. De 33 en "Solicitud recibida", solo 6 seguían en trámite de verdad. El sistema no tenía cómo cerrarlas bien: "Duplicada" mandaba un correo de "no pudo proceder" a quien ya tenía cuenta, y la única forma de marcar una atendida era llenar la contraseña (que dispara el correo de credenciales). |
+| **Decisiones de Jorge** | Repetidas y atendidas por otro medio se cierran **sin correo**; las que no corresponden **sí** reciben el aviso, aunque llegue tarde. Las de otro medio **cuentan como atendidas** en el concentrado (N.P. 12) y en la Bitácora, sin pedir NP SIGEE. |
+| **Código (Correo v38)** | `Seguimiento.gs`: `SEG_MOTIVOS_SIN_AVISO = ['Duplicada']` → "Rechazada" + `Rechazo notificado = No (sin aviso)`; `SEG_ESTADO_OTRO_MEDIO` anota "Fecha de entrega" al elegirlo; regresar a "Solicitud recibida" sin "Usuario enviado" borra esa fecha; el resumen semanal no cuenta las de otro medio como "entregadas sin NP". Los 5 archivos de tipo: el estado en la lista y el semáforo, y `segEsOtroMedio_()` salta la fila en `*RevisarEdicion` para que no salgan credenciales. `ConcentradoMensual.gs`: NP = "Otro medio" y fila "De ellas, por llamada o WhatsApp" (`concFilaOtroMedio_()`, solo si hay). Los dos últimos puntos salieron del `revisor-apps-script`. |
+| **Rezago cerrado en la hoja** | Por la API, sin correo: 10 duplicadas (ALT-0056/0057, CAM-0004/0009, INC-0001, 2FA-0009/0013/0016/0019/0038) y 3 por otro medio (2FA-0012/0014, CYR-0001; Fecha de entrega 30/11/2026, entran al periodo de diciembre). Desde Chrome en la hoja, para que corriera el `onEdit`: 8 "no corresponde a nuestro nivel" (ALT-0039/0041/0042/0047/0048/0049/0069, CYR-0005), con 8 avisos enviados. ALT-0065: la nota pasó de "Rechazo notificado" a NOTAS. Menú "Aplicar validación y semáforo" corrido. |
+| **Verificación** | `/probar-gs`: 26 casos OK en Node (prueba en el scratchpad con datos inventados, no se queda en el repo). `desplegar.sh correo --publicar`: lo publicado es idéntico al repo. `curl` `?action=consulta` (folio ficticio) → `no_encontrado`; `?action=pendientes` sin token → `no_autorizado`. En la hoja, las 8 "no corresponde" quedaron con `Rechazo notificado = Sí` (solo se pone si el correo salió). Cambios: 7 `.gs`, +95/-28. |
+| **Pendiente** | **Jorge/Marcos:** decir a Marcos que existe "Atendida por otro medio" y que "Duplicada" ya no avisa; preguntarle por ALT-0002 y ALT-0071 ("ya cuenta con correo") y ALT-0060 (8 oct, sin nota). Quedan 9 en "Solicitud recibida" (6 en trámite ante SIGEE). Siguen los del checkpoint de abajo: prototipo de `academica.html`, menús del Ticket/Asesorías/Mantenimiento, 4 dic (apagar v3 del instalador, `_archivo/`). |
+| **Siguiente** | ROADMAP 45 (fechas en texto en Asesorías) o ROADMAP 46, según lo que pida Jorge. |
+| **Documentación actualizada** | Este checkpoint, `docs/SISTEMAS.md` (Correo), `docs/TABLERO-SALUD.md` (Correo), `CLAUDE.md` (resumen de Correo). |
+| **Commits** | El de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-11-27 (cont. 2) · Aspecto visual: emojis fuera, encabezados de sección juntos y prototipo de hero con la silueta de la región
 
 | | |

@@ -93,7 +93,7 @@ function incidenciaObtenerHoja() {
 // enviado/Fecha de entrega/Estado general. Usuario asignado/Contraseña
 // asignada (las que Marcos llena a mano para disparar el correo) se dejan
 // libres a propósito. Utilidades compartidas en Config.gs. ──
-const INCIDENCIA_COLORES_ESTADO = { 'Solicitud recibida': '#e5e7eb', 'Incidencia resuelta': '#d1fae5', 'Rechazada': '#fee2e2' };
+const INCIDENCIA_COLORES_ESTADO = { 'Solicitud recibida': '#e5e7eb', 'Incidencia resuelta': '#d1fae5', 'Atendida por otro medio': '#d1fae5', 'Rechazada': '#fee2e2' };
 
 function incidenciaAplicarSemaforoYProteccion_(hoja) {
   const col = function (n) { return colCorreo_(hoja, n); };
@@ -107,7 +107,7 @@ function incidenciaAplicarSemaforoYProteccion_(hoja) {
 // altaAplicarValidacionEstado() en Alta.gs — ver ese comentario). ──
 function incidenciaAplicarValidacionEstado(hoja) {
   const regla = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['Solicitud recibida', 'Incidencia resuelta', 'Rechazada'], true)
+    .requireValueInList(['Solicitud recibida', 'Incidencia resuelta', 'Atendida por otro medio', 'Rechazada'], true)
     .setAllowInvalid(false)
     .build();
   hoja.getRange(2, colCorreo_(hoja, 'Estado general'), 1000, 1).setDataValidation(regla);
@@ -191,6 +191,9 @@ function incidenciaRevisarEdicion(e) {
 
   for (let f = filaInicio; f < filaInicio + numFilas; f++) {
     if (f === 1) continue;
+    // Atendida por llamada o WhatsApp (Seguimiento.gs): no se manda nada aunque se
+    // llenen los datos; para mandarlos, primero regresar a "Solicitud recibida".
+    if (segEsOtroMedio_(hoja.getRange(f, idxEstado + 1).getValue())) continue;
 
     // En una incidencia la cuenta ya existe: si "Usuario asignado" queda vacío
     // se usa el Correo Institucional Afectado (así se atendieron 0003-0005 y

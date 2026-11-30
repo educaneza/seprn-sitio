@@ -92,7 +92,7 @@ function altaObtenerHoja() {
 // disparar el correo de credenciales) y NP SIGEE se dejan libres a
 // propósito. Utilidades compartidas en Config.gs. ──
 const ALTA_TIPOS_CUENTA_VALIDOS = ['oficina', 'personal', 'N/A'];
-const ALTA_COLORES_ESTADO = { 'Solicitud recibida': '#e5e7eb', 'Cuenta entregada': '#d1fae5', 'Rechazada': '#fee2e2' };
+const ALTA_COLORES_ESTADO = { 'Solicitud recibida': '#e5e7eb', 'Cuenta entregada': '#d1fae5', 'Atendida por otro medio': '#d1fae5', 'Rechazada': '#fee2e2' };
 
 function altaAplicarSemaforoYProteccion_(hoja) {
   const col = function (n) { return colCorreo_(hoja, n); };
@@ -104,14 +104,14 @@ function altaAplicarSemaforoYProteccion_(hoja) {
 }
 
 // ── Dropdown en "Estado general" (protector, no cambia la lógica de arriba):
-// en la práctica esta columna solo toma 2 valores — altaRevisarEdicion() es
-// quien la escribe siempre, nunca una persona a mano — pero sin un dropdown
+// casi siempre la escribe el sistema (altaRevisarEdicion(), segProcesarRechazo_());
+// a mano solo se elige "Atendida por otro medio" (Seguimiento.gs) — y sin un dropdown
 // nada impide un typo si alguien edita la celda directo. Se reaplica en cada
 // doPost, mismo patrón que aseAplicarValidacionEstatus() en asesorias.gs, así
 // que también cubre la hoja ya desplegada la próxima vez que llegue un alta. ──
 function altaAplicarValidacionEstado(hoja) {
   const regla = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['Solicitud recibida', 'Cuenta entregada', 'Rechazada'], true)
+    .requireValueInList(['Solicitud recibida', 'Cuenta entregada', 'Atendida por otro medio', 'Rechazada'], true)
     .setAllowInvalid(false)
     .build();
   hoja.getRange(2, colCorreo_(hoja, 'Estado general'), 1000, 1).setDataValidation(regla);
@@ -197,6 +197,9 @@ function altaRevisarEdicion(e) {
 
   for (let f = filaInicio; f < filaInicio + numFilas; f++) {
     if (f === 1) continue; // encabezado
+    // Atendida por llamada o WhatsApp (Seguimiento.gs): no se manda nada aunque se
+    // llenen los datos; para mandarlos, primero regresar a "Solicitud recibida".
+    if (segEsOtroMedio_(hoja.getRange(f, idxEstado + 1).getValue())) continue;
 
     const usuario  = (hoja.getRange(f, idxUsuario + 1).getValue() || '').toString().trim();
     const password = (hoja.getRange(f, idxPassword + 1).getValue() || '').toString().trim();

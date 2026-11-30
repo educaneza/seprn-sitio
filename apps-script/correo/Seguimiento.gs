@@ -18,7 +18,14 @@
 //                                       después de que SIGEE respondió).
 //   - "Fecha de entrega" ya la anota cada tipo al enviar el correo final.
 //   - Elegir un "Motivo de rechazo"    → Estado general = "Rechazada" y
-//                                       correo al solicitante con el motivo.
+//                                       correo al solicitante con el motivo
+//                                       (salvo "Duplicada": se cierra sin
+//                                       correo, ver SEG_MOTIVOS_SIN_AVISO).
+//   - Elegir Estado general =
+//     "Atendida por otro medio"        → anota "Fecha de entrega" y no manda
+//                                       nada (se resolvió por llamada o
+//                                       WhatsApp; cuenta como atendida en el
+//                                       concentrado y en la Bitácora).
 //
 // Las columnas se agregan solas AL FINAL de cada hoja (estas hojas no tienen
 // auto-heal y se leen por encabezado), en el primer envío nuevo o con el menú
@@ -33,6 +40,15 @@ const SEG_COL_MOTIVO = 'Motivo de rechazo';
 const SEG_COL_RECHAZO_ENVIADO = 'Rechazo notificado';
 const SEG_ESTADO_RECIBIDA = 'Solicitud recibida';
 const SEG_ESTADO_RECHAZADA = 'Rechazada';
+const SEG_ESTADO_OTRO_MEDIO = 'Atendida por otro medio';
+const SEG_RECHAZO_SIN_AVISO = 'No (sin aviso)';
+function segEsOtroMedio_(estado) {
+  return normalizarTexto(estado) === normalizarTexto(SEG_ESTADO_OTRO_MEDIO);
+}
+// Motivos que cierran la solicitud SIN correo al solicitante (30 nov 2026, Jorge):
+// una duplicada casi siempre se cierra cuando la otra solicitud ya se entregó, y
+// un "no pudo proceder" a quien ya tiene su cuenta solo confunde.
+const SEG_MOTIVOS_SIN_AVISO = ['Duplicada'];
 const SEG_DIAS_ALERTA_SIGEE = 2;   // sin NP SIGEE después de esto = atorada
 const SEG_DIAS_TIEMPOS = 30;       // ventana para los tiempos promedio
 const SEG_TZ = 'America/Mexico_City';
@@ -40,8 +56,7 @@ const SEG_TZ = 'America/Mexico_City';
 // Motivo → qué le decimos al solicitante que haga. Un motivo escrito a mano
 // (la lista es suave) usa el texto genérico.
 const SEG_MOTIVOS = {
-  'Duplicada':
-    'Ya tenemos otra solicitud tuya en proceso para la misma cuenta. No necesitas enviar una nueva: te avisaremos por la solicitud que sigue abierta.',
+  'Duplicada': '',   // en SEG_MOTIVOS_SIN_AVISO: se cierra sin correo
   'No corresponde a nuestro nivel':
     'OTDE atiende únicamente a escuelas y centros de trabajo de Educación Primaria de la Región Nezahualcóyotl. Te sugerimos acudir al área de tecnología de tu nivel o región. Si crees que es un error, escríbenos.',
   'Datos incorrectos o incompletos':
@@ -123,7 +138,10 @@ function prepararSeguimientoSIGEE() {
   try {
     SpreadsheetApp.getUi().alert('Listo: columnas de seguimiento SIGEE agregadas al final de las 5 hojas.\n\n' +
       '• Escribe el NP SIGEE y la fecha de subida se anota sola.\n' +
-      '• Para rechazar una solicitud, solo elige el "Motivo de rechazo": se avisa al solicitante.');
+      '• Para rechazar una solicitud, solo elige el "Motivo de rechazo": se avisa al solicitante ' +
+      '(salvo "Duplicada", que se cierra sin correo).\n' +
+      '• Si se resolvió por llamada o WhatsApp, elige Estado general = "' + SEG_ESTADO_OTRO_MEDIO + '": ' +
+      'se anota la fecha de entrega y no se manda nada.');
   } catch (err) {}
 }
 
@@ -142,6 +160,9 @@ function segRevisarEdicion_(e) {
   const iSubida = idx(SEG_COL_SUBIDA);
   const iRespuesta = idx(SEG_COL_RESPUESTA);
   const iMotivo = idx(SEG_COL_MOTIVO);
+  const iEstado = idx('Estado general');
+  const iEntrega = idx('Fecha de entrega');
+  const iEnviadoUsr = idx('Usuario enviado');
   const iResp = segColumnasRespuesta_(nombreHoja).map(idx).filter(function (i) { return i !== -1; });
 
   const colIni = e.range.getColumn();
@@ -151,7 +172,8 @@ function segRevisarEdicion_(e) {
   const tocaNP = toca(iNP) && iSubida !== -1;
   const tocaResp = iResp.some(toca) && iRespuesta !== -1;
   const tocaMotivo = toca(iMotivo);
-  if (!tocaNP && !tocaResp && !tocaMotivo) return;
+  const tocaEstado = toca(iEstado) && iEntrega !== -1;
+  if (!tocaNP && !tocaResp && !tocaMotivo && !tocaEstado) return;
 
   const esReset = nombreHoja === HOJA_RESET;
   const filaIni = e.range.getRow();
@@ -169,6 +191,19 @@ function segRevisarEdicion_(e) {
       if (respondio) hoja.getRange(f, iRespuesta + 1).setValue(new Date());
     }
     if (tocaMotivo) segProcesarRechazo_(hoja, f, headers);
+    // Atendida por otro medio: solo la fecha de entrega (sin correo). Una fecha
+    // que ya estaba no se pisa.
+    if (tocaEstado && segEsOtroMedio_(v[iEstado]) &&
+        !(v[iEntrega] instanceof Date) && !String(v[iEntrega] || '').trim()) {
+      hoja.getRange(f, iEntrega + 1).setValue(new Date());
+    }
+    // Marcada "otro medio" por error y regresada a "Solicitud recibida": se quita la
+    // fecha de entrega que anotó el script, para que no cuente como atendida. Solo
+    // si nunca se mandó nada ("Usuario enviado" vacío).
+    if (tocaEstado && normalizarTexto(v[iEstado]) === normalizarTexto(SEG_ESTADO_RECIBIDA) &&
+        iEnviadoUsr !== -1 && !String(v[iEnviadoUsr] || '').trim() && v[iEntrega] instanceof Date) {
+      hoja.getRange(f, iEntrega + 1).setValue('');
+    }
   }
 }
 
@@ -191,10 +226,13 @@ function segProcesarRechazo_(hoja, fila, headers) {
   if (estado && estado !== normalizarTexto(SEG_ESTADO_RECIBIDA) &&
       estado !== normalizarTexto(SEG_ESTADO_RECHAZADA)) return;
 
+  const sinAviso = SEG_MOTIVOS_SIN_AVISO.some(function (m) { return normalizarTexto(m) === normalizarTexto(motivo); });
   try {
-    segEnviarCorreoRechazo_(leer('Folio'), leer('Nombre'), leer('Apellido Paterno'), leer('Correo Personal'), motivo);
+    if (!sinAviso) {
+      segEnviarCorreoRechazo_(leer('Folio'), leer('Nombre'), leer('Apellido Paterno'), leer('Correo Personal'), motivo);
+    }
     hoja.getRange(fila, iEstado + 1).setValue(SEG_ESTADO_RECHAZADA);
-    hoja.getRange(fila, iEnviado + 1).setValue('Sí');
+    hoja.getRange(fila, iEnviado + 1).setValue(sinAviso ? SEG_RECHAZO_SIN_AVISO : 'Sí');
     SpreadsheetApp.flush();
   } catch (err) {
     Logger.log('❌ Error notificando rechazo fila ' + fila + ': ' + err.message);
@@ -264,7 +302,8 @@ function segResumenSemanal_() {
           (ahora - fecha.getTime()) / dia > SEG_DIAS_ALERTA_SIGEE) {
         sinSubir.push({ folio: folio, tipo: nombreHoja, dias: Math.floor((ahora - fecha.getTime()) / dia) });
       }
-      if (esFecha(entrega) && ahora - entrega.getTime() <= 7 * dia && !np) {
+      if (esFecha(entrega) && ahora - entrega.getTime() <= 7 * dia && !np &&
+          estado !== normalizarTexto(SEG_ESTADO_OTRO_MEDIO)) {
         entregadasSinNP.push({ folio: folio, tipo: nombreHoja });
       }
       if (estado === normalizarTexto(SEG_ESTADO_RECHAZADA) && i.motivo !== -1 &&

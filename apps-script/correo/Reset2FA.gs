@@ -90,7 +90,7 @@ function resetObtenerHoja() {
 // semáforo de color en Estado general, protección de solo aviso en Fecha/
 // Folio/Usuario enviado/Fecha de entrega/Estado general. Utilidades
 // compartidas en Config.gs. ──
-const RESET_COLORES_ESTADO = { 'Solicitud recibida': '#e5e7eb', 'Reset notificado': '#d1fae5', 'Rechazada': '#fee2e2' };
+const RESET_COLORES_ESTADO = { 'Solicitud recibida': '#e5e7eb', 'Reset notificado': '#d1fae5', 'Atendida por otro medio': '#d1fae5', 'Rechazada': '#fee2e2' };
 
 function resetAplicarSemaforoYProteccion_(hoja) {
   const col = function (n) { return colCorreo_(hoja, n); };
@@ -104,7 +104,7 @@ function resetAplicarSemaforoYProteccion_(hoja) {
 // altaAplicarValidacionEstado() en Alta.gs — ver ese comentario). ──
 function resetAplicarValidacionEstado(hoja) {
   const regla = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['Solicitud recibida', 'Reset notificado', 'Rechazada'], true)
+    .requireValueInList(['Solicitud recibida', 'Reset notificado', 'Atendida por otro medio', 'Rechazada'], true)
     .setAllowInvalid(false)
     .build();
   hoja.getRange(2, colCorreo_(hoja, 'Estado general'), 1000, 1).setDataValidation(regla);
@@ -178,6 +178,9 @@ function resetRevisarEdicion(e) {
 
   for (let f = filaInicio; f < filaInicio + numFilas; f++) {
     if (f === 1) continue;
+    // Atendida por llamada o WhatsApp (Seguimiento.gs): no se manda nada aunque se
+    // llenen los datos; para mandarlos, primero regresar a "Solicitud recibida".
+    if (segEsOtroMedio_(hoja.getRange(f, idxEstado + 1).getValue())) continue;
 
     const listo = esAfirmativo(hoja.getRange(f, idxListo + 1).getValue());
     const yaEnviado = esAfirmativo(hoja.getRange(f, idxEnviado + 1).getValue());
