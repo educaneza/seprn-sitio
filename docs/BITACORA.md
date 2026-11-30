@@ -16,6 +16,22 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-11-30 (cont.) · Instalador de Office: Edge lo bloquea por SmartScreen; la guía explica los dos avisos (ROADMAP 47)
+
+| | |
+|---|---|
+| **Fecha** | 2026-11-30 |
+| **Sesión** | `/open` (todo en orden: `educaneza`, `main` = `origin/main`, Pages `success`, 649 MB; tocaba rotación y se propuso Oficina Virtual). Jorge la interrumpió con un reporte de un profe: capturas y un video de 43 s de Edge bloqueando `Instalador_Office_2019_OTDE.exe`. El video se revisó sacando cuadros con `ffmpeg` al scratchpad. |
+| **Diagnóstico** | No es virus ni falla del instalador: es el aviso de **reputación** de SmartScreen ("no se descarga habitualmente… Editor: Desconocido", con "Cancelar"/"Eliminar"). El `.exe` no tiene firma y la v4.2 (24 nov, sha256 `d1107d7e…`) es un archivo nuevo, sin historial. El profe lo bajó 5 veces, una reenviado por WhatsApp Web, y llenó el formulario de "sitio web seguro" de Microsoft, que ayuda poco. La guía solo explicaba el segundo aviso (al abrir), no el de la descarga. |
+| **Cambio** | `otde.html`, "Antes de instalar": los dos avisos explicados ("Conservar" → "Mostrar más" → "Conservar de todos modos" al descargar; "Más información" → "Ejecutar de todas formas" al abrir) y descargarlo siempre desde la página. Paso 2 de la guía rápida remite a ellos. ROADMAP 47 nuevo. Jorge le mandó al profe el texto con los pasos. |
+| **Verificación** | Run de `cd1ae06` en `success`; `curl` a `otde.html` en producción encuentra el texto nuevo; revisado en el panel del navegador a 396 px de ancho (sin scroll horizontal). No se vio a ancho de escritorio: levantar `python3 -m http.server` fue bloqueado por el modo automático. El `.exe` no se tocó. Cambios: `otde.html` +5/-1, `docs/ROADMAP.md` +11. |
+| **Pendiente** | **Jorge:** confirmar con el profe que sí instaló; subir el `.exe` al portal de envíos de Microsoft (WDSI, como desarrollador de software, falso positivo de SmartScreen); decidir si se evalúa la firma digital (ROADMAP 47). Siguen los del checkpoint de abajo (Marcos, menús del Ticket/Asesorías/Mantenimiento, 3 dic correos del día 7 del Ticket, 4 dic apagar v3 y `_archivo/`, 11 dic corte). |
+| **Siguiente** | La rotación que quedó pendiente (Oficina Virtual: probar los 8 prefijos con `curl`, uno nunca probado) o ROADMAP 45. |
+| **Documentación actualizada** | Este checkpoint, `docs/ROADMAP.md` (47), `docs/SISTEMAS.md` (Licencias Office), `docs/TABLERO-SALUD.md` (Instalador), `CLAUDE.md` (pendiente del instalador). |
+| **Commits** | `cd1ae06` (guía + ROADMAP 47, ya publicado) y el de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-11-30 · Correo: duplicadas sin aviso, estado "Atendida por otro medio" y rezago cerrado
 
 | | |

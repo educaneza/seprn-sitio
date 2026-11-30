@@ -387,7 +387,10 @@ ya resueltos al final de `docs/SISTEMAS.md`. Lo genuinamente abierto:
   La rama 2016 no arranca en 32 bits (ROADMAP 44). **`REG_VERSION_MINIMA`** (menú OTDE Control
   del Sheet) se deja **vacía**: con una versión mayor a la publicada, la publicada deja de instalar.
   Las columnas CCT…Office de `Registro_Instalaciones` son espejo del archivo de CoEEE: no
-  agregarles datos (van en "Datos del equipo").
+  agregarles datos (van en "Datos del equipo"). El `.exe` no tiene firma: Edge/SmartScreen
+  lo bloquea al descargarlo y cada versión nueva vuelve a empezar sin reputación (la guía de
+  `otde.html` ya lo explica; envío a Microsoft y firma digital en ROADMAP 47). No cambiar el
+  `.exe` sin necesidad.
 - **Crea tu app educativa / Banco de Materiales 2.0**: falta que Jorge revise PDA y apps, decida
   la licencia y valide con la Dra. Galindo; después, carta descriptiva del taller, ficha técnica y
   catálogo del banco. `docs/ROADMAP.md` ítem 35.

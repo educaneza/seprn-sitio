@@ -937,6 +937,14 @@ instalador: si cambian sus ventanas, actualizar la guía.
   Decisión). @10 (24 nov): aviso de versión nueva y "Datos del equipo".
 - **Hoja de control:** `ControlOTDE.gs` en el mismo proyecto (menú OTDE Control, pestañas que se
   regeneran al abrir). El `Dashboard` viejo está oculto: contaba intentos, no equipos.
+- **SmartScreen (30 nov 2026):** el `.exe` no lleva firma digital, así que Edge lo marca como "no
+  se descarga habitualmente… Editor: Desconocido", con "Eliminar" como botón principal. Un usuario
+  lo bajó 5 veces antes de reportarlo. No es detección de virus: es reputación, y cada versión
+  nueva (archivo distinto) empieza de cero. La guía de "Antes de instalar" explica ahora los dos
+  avisos: al descargar ("Conservar" → "Mostrar más" → "Conservar de todos modos") y al abrir
+  ("Más información" → "Ejecutar de todas formas"). También pide descargarlo desde la página y no
+  reenviado por WhatsApp. El paso 2 de la guía rápida remite a esos avisos (`cd1ae06`).
+  Envío a Microsoft y firma digital: ROADMAP 47.
 
 ### Banner de convocatoria
 Uno solo hoy: Oficina Virtual (ago 2026, gradiente guinda `#56212f→#9F2241`, CTA clase `.light`,
