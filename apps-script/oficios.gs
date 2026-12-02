@@ -80,6 +80,7 @@ const OF_TAMANO_MAX_BYTES = 8 * 1024 * 1024;
 const OF_CARPETA_PDF = 'Oficios OTDE';
 const OF_MAX_OFICIOS_PAGINA = 400;
 const OF_MAX_NUMEROS_PAGINA = 40;
+const OF_MAX_RESULTADOS_BUSQUEDA = 50; // buscarNumeros (2E)
 
 const ENCABEZADOS_OF_LOTES = ['Año', 'Desde', 'Hasta', 'Último usado antes del sistema', 'Fecha de asignación', 'Notas'];
 // Lote 2026 de OTDE (Jorge, 8 oct 2026): del 4501 al 5000, último usado a mano el 4831.
@@ -749,6 +750,33 @@ function ofNumeroParaPagina_(r, i) {
   };
 }
 
+// ── Buscar en todos los números tomados (paso 2E, 2 dic 2026) ──
+// La página solo trae los últimos OF_MAX_NUMEROS_PAGINA; esto busca en toda la hoja.
+// Todas las palabras deben aparecer (sin acentos ni mayúsculas) en el número, asunto,
+// destino, quién elabora, tipo, persona, lugar, CCT, vínculo, para qué, estatus, fechas o
+// el mes en español en que se tomó ("octubre 2026"). Del más reciente al más viejo.
+function ofNormalizar_(s) {
+  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function ofBuscarNumeros_(datos) {
+  const palabras = ofNormalizar_(datos.q).split(/\s+/).filter(String);
+  if (!palabras.length) return { status: 'ok', total: 0, numeros: [] };
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_OF_NUMEROS);
+  if (!hoja) throw new Error('Faltan las hojas: corre "OTDE Oficios → Preparar hojas".');
+  const i = ofIndices_(hoja);
+  const hallados = [];
+  ofFilas_(hoja).reverse().forEach(function (r) {
+    const n = ofNumeroParaPagina_(r, i);
+    const m = String(n.tomado).match(/^(\d{4})-(\d{2})/);
+    const mes = m ? OF_MESES[Number(m[2]) - 1] + ' ' + m[1] : '';
+    const texto = ofNormalizar_([n.numero, n.consecutivo, n.asunto, n.destino, n.elabora, n.tipo, n.persona,
+      n.lugar, n.cct, n.vinculo, n.paraQue, n.estatus, n.tomado, n.elaboracion, n.fechaEvento, mes].join(' '));
+    if (palabras.every(function (p) { return texto.indexOf(p) !== -1; })) hallados.push(n);
+  });
+  return { status: 'ok', total: hallados.length, numeros: hallados.slice(0, OF_MAX_RESULTADOS_BUSQUEDA) };
+}
+
 function ofContenidoGuardado_(texto) {
   if (!texto) return null;
   try { return JSON.parse(texto); } catch (err) { return null; }
@@ -780,7 +808,7 @@ function ofFechaIso_(v, conHora) {
   return String(v == null ? '' : v);
 }
 
-// ── doPost: {accion: 'tomarNumero' | 'cancelarNumero' | 'reasignarNumero' | 'registrarOficio' | ..., clave, ...} ──
+// ── doPost: {accion: 'tomarNumero' | 'cancelarNumero' | 'reasignarNumero' | 'registrarOficio' | 'buscarNumeros' | ..., clave, ...} ──
 function doPost(e) {
   let datos;
   try {
@@ -808,6 +836,15 @@ function doPost(e) {
   if (datos.accion === 'generarComision') {
     try {
       return ofRespuesta_(ofGenerarComision_(datos));
+    } catch (err) {
+      return ofRespuesta_({ status: 'error', mensaje: err.message });
+    }
+  }
+
+  // Buscar en todos los números (2E): solo lee, no necesita el candado.
+  if (datos.accion === 'buscarNumeros') {
+    try {
+      return ofRespuesta_(ofBuscarNumeros_(datos));
     } catch (err) {
       return ofRespuesta_({ status: 'error', mensaje: err.message });
     }

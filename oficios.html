@@ -508,7 +508,11 @@
       </div>
 
       <div class="card">
-        <h2>Últimos números tomados</h2>
+        <h2 id="titulo-numeros">Últimos números tomados</h2>
+        <div class="campo">
+          <label for="buscar-num">Buscar en todos los números</label>
+          <input type="search" id="buscar-num" placeholder="Ej. 4850, Sector V, Alejandro, octubre">
+        </div>
         <div class="lista" id="lista-numeros"></div>
       </div>
     </section>
@@ -1674,11 +1678,56 @@ $('btn-generar').addEventListener('click', function () {
   generarOficios(ultimoResultado.map(function (n) { return n.numero; }), this, $('generar-ok'), $('generar-error'), km);
 });
 
+// ── Buscar números (paso 2E, 2 dic 2026): la página solo trae los últimos 40; con
+// algo escrito, la búsqueda la hace el servidor sobre todos (accion 'buscarNumeros').
+// Después de reasignar, cancelar o generar, pintarNumeros() repite la búsqueda. ──
+let busquedaNumSeq = 0;
+let temporizadorBuscarNum = null;
+
 function pintarNumeros() {
+  const q = $('buscar-num').value.trim();
+  if (q.length >= 2) { buscarNumeros(q); return; }
+  busquedaNumSeq++; // una búsqueda que siga en camino ya no pinta nada
+  $('titulo-numeros').textContent = 'Últimos números tomados';
+  pintarListaNumeros(estado.numeros.slice(0, 15), 'Todavía no se ha tomado ningún número desde este sistema.');
+}
+
+async function buscarNumeros(q) {
+  const seq = ++busquedaNumSeq;
+  const lista = $('lista-numeros');
+  $('titulo-numeros').textContent = 'Buscando…';
+  lista.innerHTML = '';
+  lista.appendChild(el('p', 'vacio', 'Buscando "' + q + '" en todos los números…'));
+  let d;
+  try {
+    d = await post({ accion: 'buscarNumeros', q: q });
+  } catch (err) {
+    d = { status: 'error', mensaje: 'No se pudo buscar. Revisa tu conexión e intenta de nuevo.' };
+  }
+  if (seq !== busquedaNumSeq) return; // ya se escribió otra cosa
+  if (d.status !== 'ok') {
+    $('titulo-numeros').textContent = 'Buscar en todos los números';
+    lista.innerHTML = '';
+    lista.appendChild(el('p', 'vacio', errorDeEstado(d)));
+    return;
+  }
+  const n = d.numeros.length;
+  $('titulo-numeros').textContent = d.total === 0 ? 'Sin resultados'
+    : d.total === 1 ? '1 número encontrado'
+    : d.total + ' números encontrados' + (d.total > n ? ' (se muestran los ' + n + ' más recientes)' : '');
+  pintarListaNumeros(d.numeros, 'Ningún número coincide con "' + q + '".');
+}
+
+$('buscar-num').addEventListener('input', function () {
+  clearTimeout(temporizadorBuscarNum);
+  temporizadorBuscarNum = setTimeout(pintarNumeros, 450);
+});
+
+function pintarListaNumeros(numeros, mensajeVacio) {
   const lista = $('lista-numeros');
   lista.innerHTML = '';
-  if (!estado.numeros.length) { lista.appendChild(el('p', 'vacio', 'Todavía no se ha tomado ningún número desde este sistema.')); return; }
-  estado.numeros.slice(0, 15).forEach(function (n) {
+  if (!numeros.length) { lista.appendChild(el('p', 'vacio', mensajeVacio)); return; }
+  numeros.forEach(function (n) {
     const item = el('div', 'item' + (n.estatus === 'Cancelado' ? ' cancelado' : ''));
     const tit = el('div', 'tit');
     tit.appendChild(el('span', 'num', String(n.consecutivo)));
@@ -1947,6 +1996,8 @@ function abrirCancelar(contenedor, n) {
       const d = await post({ accion: 'cancelarNumero', numero: n.numero, motivo: motivo.value.trim(), elabora: leerLS(LS_QUIEN) });
       if (d.status !== 'ok') throw new Error(errorDeEstado(d));
       n.estatus = 'Cancelado';
+      // Desde la búsqueda, `n` es otro objeto: también se marca en la lista local.
+      estado.numeros.forEach(function (x) { if (x.numero === n.numero) x.estatus = 'Cancelado'; });
       pintarNumeros();
     } catch (e) {
       ok.disabled = false;
