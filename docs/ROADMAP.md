@@ -993,8 +993,10 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     desde `asesorias.html` (tipo "Excel básico") o desde una tarjeta de `oficina-virtual.html`
     (hoy no, por decisión de Jorge); (d) la lista de detalles que Jorge quiere pulir (20 oct
     2026); (e) materiales de la asesoría "Excel básico" en `~/Proyectos/trabajo/Asesorias-OTDE/Excel-basico/`
-    (fuera del repo desde el 2 dic 2026; ver su `LEEME.md`): revisar en PowerPoint las 3 `*-SEPRN.pptx` y en Word la carta descriptiva, y
-    reemplazar las imágenes con texto en inglés (portada de BUSCARV, paso 1 de Combinar). Ver
+    (fuera del repo desde el 2 dic 2026; ver su `LEEME.md`): el 2 dic Claude revisó las 3
+    presentaciones y la carta (la carta y su clave están bien; 4 textos corregidos en copias
+    `-revisado`) y las imágenes en inglés se quedan (decisión de Jorge). Falta que Jorge abra las
+    `-revisado` en PowerPoint. Siguientes mejoras de la herramienta: ítem 50. Ver
     `docs/ARCHITECTURE.md §30`.
 33. **Mejoras de operación del 14 oct 2026 — desplegadas (15 oct 2026), pruebas pospuestas.**
     (a) ~~desplegar los 3 `.gs`~~ — hecho por Jorge el 15 oct 2026; Mantenimiento confirmado con
@@ -1233,6 +1235,24 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     enviada` = Sí después de `aseNotificarFechaProgramada()`, que se traga el error. Mismo defecto
     de `docs/QA-NOTES.md #8` que v24 corrigió en el cierre: que la función regrese `true`/`false`
     como `aseNotificarCierre()` y solo marcar si salió. Revisar si Mantenimiento tiene lo mismo.
+49. **SIIPEO: claves de acceso de las escuelas** (abierto 2 dic 2026). Programa nuevo asignado a
+    OTDE. Hoy: los sectores piden por WhatsApp, Jorge sube el CCT al Excel compartido de CoEEE y ahí
+    CoEEE contesta la clave nueva o avisa que la contraseña ya va al correo institucional de la
+    escuela. **Decisión de Jorge: no construir nada ni agregar formatos hasta que CoEEE precise el
+    proceso** (el Excel de CoEEE ya guarda CCT, fecha y respuesta). Siguiente paso: mandar a CoEEE
+    las 6 preguntas redactadas el 2 dic (quién puede pedir, qué datos, si la contraseña siempre va al
+    correo institucional y qué pasa si la escuela no tiene acceso, tiempos de respuesta, si el Excel
+    sigue siendo el canal, si cuenta para el reporte de Planeación). Con la respuesta, evaluar un
+    trámite tipo `correo.html` (folio, Oficina Virtual, Bitácora).
+50. **Excel fácil: siguientes mejoras** (abierto 2 dic 2026, después de las del módulo 4). Por
+    utilidad: (a) módulo nuevo "Comparar dos listas" (quién está en una y no en otra, traer datos
+    de una a otra sin BUSCARV: inscritos contra asistentes, plantilla contra SIGEE); (b) módulo 3,
+    botón "Corregir lo seguro" que entregue el archivo con los valores corregidos sugeridos
+    (mayúsculas, espacios, invisibles, guiones); (c) pasar el resultado de un módulo al siguiente
+    sin descargar y volver a cargar (filtrar la zona → combinar oficios); (d) decir en pantalla
+    cómo sacar PDF (un solo documento → Word → Guardar como PDF). En celular la columna "Cómo se
+    escribe" del módulo 4 queda fuera de vista (hay que deslizar la tabla). Antes de (a), escuchar
+    en la asesoría qué tareas les quitan tiempo.
 
 Los 3 backends de Correo/Mantenimiento/Asesorías ya se desplegaron (6 ago 2026) — ver
 `docs/BITACORA.md` para el detalle. Ver `CLAUDE.md` §"Pendientes vigentes" para lo que sigue

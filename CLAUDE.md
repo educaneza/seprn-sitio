@@ -377,6 +377,14 @@ de la sesión realmente volvió obsoletos.
 Para saber qué sistema necesita atención (y cuál se está olvidando), empezar por
 `docs/TABLERO-SALUD.md`. Detalle en `docs/ROADMAP.md`; historial en `docs/BITACORA.md`; pendientes
 ya resueltos al final de `docs/SISTEMAS.md`. Lo genuinamente abierto:
+- **Orden acordado el 2 dic 2026** (Jorge con todo urgente): asesoría de Excel (la única con fecha)
+  → Crea tu app → aulas de medios. SIIPEO espera a CoEEE.
+- **Asesoría de Excel básico**: materiales en `~/Proyectos/trabajo/Asesorias-OTDE/Excel-basico/`
+  (su `LEEME.md` dice qué usar y qué falta). Falta que Jorge abra las `-revisado` en PowerPoint, su
+  lista de detalles de Excel fácil y las fórmulas del módulo 5 en Excel 2019. ROADMAP 32 y 50.
+- **SIIPEO (claves de acceso, programa nuevo)**: **no construir nada** hasta que CoEEE precise el
+  proceso (decisión de Jorge, 2 dic 2026); hoy va por WhatsApp + el Excel compartido de CoEEE.
+  ROADMAP 49.
 - **Aulas de medios (4 nov 2026)**: primero el seguimiento del kit de mantenimiento, que vive
   **fuera del repo** (`~/Proyectos/trabajo/aulas-medios-incidente/NOTAS.md`; no copiar detalles
   aquí, el repo es público). Después: ligar `descargas/diagnostico-equipo.bat` (ya probado en

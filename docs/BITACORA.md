@@ -16,6 +16,24 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-12-02 (cont. 4) · Orden de prioridades, carpeta Asesorias-OTDE y Excel fácil módulo 4 (vista previa rota en producción)
+
+| | |
+|---|---|
+| **Fecha** | 2026-12-02 |
+| **Sesión** | `/open`: `gh` en `educaneza`, `main` = `origin/main` (`9ea2a04`), Pages `success`, 649 MB; tocaba rotación. Jorge llegó saturado (asesoría de Excel, Crea tu app, aulas de medios, SIIPEO). Se acordó el orden: Excel (la única con fecha) → Crea tu app → aulas de medios; SIIPEO espera a CoEEE. |
+| **SIIPEO** | Programa nuevo: los sectores piden por WhatsApp y Jorge sube el CCT al Excel compartido de CoEEE, que contesta la clave o avisa que va al correo institucional. Jorge descartó una hoja de registro propia ("me llenaría de más formatos"). Decisión: nada nuevo hasta que CoEEE precise el proceso; Claude redactó 6 preguntas para CoEEE (no se enviaron). ROADMAP 49. |
+| **Carpetas** | Regla nueva: en el repo solo lo que se publica; los materiales de asesorías van fuera, en `~/Proyectos/trabajo/Asesorias-OTDE/` (idea de Jorge): `BM-Chuka/` (antes `Presentacion-BM-Chuka`, movida completa; su memoria de Claude se copió a la ruta nueva), `Excel-basico/` (antes `docs/insumos/Asesoría-Excel-2627/`, en carpetas numeradas con `LEEME.md`) y `Crea-tu-app/` (vacía). `LEEME.md` en la carpeta madre con la regla. Aulas de medios no se movió (no es asesoría). |
+| **Materiales de Excel** | Revisadas las 3 presentaciones y la carta: la carta y su clave están bien. 4 textos corregidos en copias `-revisado` (frase repetida en BUSCARV diap. 5, nota de la diap. 8 que contradecía la regla de oro, "Empresa" → "Escuela" y "saldrán idénticos" en Combinar). Las 2 imágenes con texto en inglés se quedan (decisión de Jorge). Sin LibreOffice en la Mac: no se renderizaron, se revisó el texto y las imágenes sueltas. |
+| **Excel fácil** | Al hacer los 7 retos en los módulos (Playwright), los 7 coinciden con la clave, pero la vista previa del módulo 4 marcaba **toda** plantilla como "campo mal escrito", también en producción: marcas `\u0002`/`\u0003` que docxtemplater rechaza (`docs/QA-NOTES.md #65`). Arreglado, y además: fechas largas en español (salía "3 de January de 2026"), "Tus campos, listos para pegar en Word", plantilla de ejemplo con las columnas del Excel cargado (con el de práctica sale el oficio de siempre), columna "Cómo se escribe" (MAYÚSCULAS, Nombre Propio, fecha con letra) y correos sin acentos en el archivo de práctica. Mejoras siguientes priorizadas en ROADMAP 50 ("Comparar dos listas" primero). |
+| **Verificación** | Retos con el archivo de práctica (21, 9, 31, 13 + 1, 4 grupos, 3 no encontrados, 15XPR0005E). Excel de prueba con fechas, montos y zona "005": documentos `.zip` y "un solo documento" revisados con `python-docx`. Validar y duplicados siguen igual tras el cambio en `hojaATexto()`. Sin errores de consola. `excel-facil.html` en producción idéntico byte a byte al repo (`curl` + `cmp`). En celular la columna nueva queda fuera de vista (se desliza la tabla). |
+| **Pendiente** | **Jorge:** abrir en PowerPoint las `-revisado` de `Asesorias-OTDE/Excel-basico/01_Presentaciones/`; pasar su lista de detalles de Excel fácil; probar fórmulas del módulo 5 en Excel 2019; mandar a CoEEE las preguntas de SIIPEO; preguntar hoy a Alejandro y Marcos si el SETUP del kit instaló Office (aulas de medios). Siguen los del checkpoint (cont. 3): buscador de Oficios con la clave real; "Aplicar validación y semáforo" en Asesorías; **3 dic** Ticket (`tktSetup()`, activadores, `PANEL_TOKEN`), cierre diario de Asesorías y "Cerrar las que ya tienen reporte de visita"; **4 dic** v3 del instalador; **antes del 11 dic** Nancy, Alejandro y la revisión del periodo. |
+| **Siguiente** | Crea tu app (ROADMAP 35): Claude prepara la lista de 10-15 PDA para que Jorge marque sí/no, después la carta descriptiva del taller en `Asesorias-OTDE/Crea-tu-app/`. |
+| **Documentación actualizada** | Este checkpoint, `docs/ROADMAP.md` (32, 49 y 50 nuevos), `docs/ARCHITECTURE.md §30`, `docs/QA-NOTES.md #65`, `docs/SISTEMAS.md` (Excel fácil), `docs/TABLERO-SALUD.md` (Excel fácil), `CLAUDE.md` (regla de materiales de asesorías y pendientes). |
+| **Commits** | `7624306` (Excel fácil), `efbb750` (regla de carpetas) y el de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-12-02 (cont. 3) · Oficios 2E: buscar en todos los números tomados; sin escaneo de PDF
 
 | | |

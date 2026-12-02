@@ -15,7 +15,7 @@ funciona, con pendientes abiertos o algo en paralelo. **Rojo** = falla, o algo e
 afecta a usuarios. **Prueba en vivo** = última vez que Jorge o una prueba contra producción
 confirmó que funciona (no la fecha del último cambio de código).
 
-Actualizado: **2 dic 2026** (cont. 3).
+Actualizado: **2 dic 2026** (cont. 4).
 
 ## Sistemas en uso
 
@@ -34,7 +34,7 @@ Actualizado: **2 dic 2026** (cont. 3).
 | Ceremonias Cívicas (`ceremonias-civicas.html`, `ficha-…`, `visitas-jefes.gs`) | ~20 jefes de la Subdirección | Verde | 19 oct 2026 (Jorge: la fecha ya no se desborda en iPhone) | Ninguno. El panel de cobertura queda público sin clave (decisión de Jorge, 14 oct 2026) |
 | Estrategias Nacionales (`estrategias-nacionales.html`, `.gs`) | Programas Educativos | Verde | 19 oct 2026 (Jorge, en su celular: indicador de progreso y tablas) | Correr una vez el menú del resumen con datos reales (ROADMAP 29b). Al cambiar de ciclo: Sheet nueva y `MESES_EN_CICLO` |
 | CTE (`cte.html`) | Docentes y directivos | Verde | 23 nov 2026 (3ra Sesión: opening `bjQjS37ozT8` con `src` directo y los 8 archivos responden 200 en producción) | Contenido publicado en 640 MB: el aviso de 800 MB (ROADMAP 10) llega en 3-4 sesiones más. Al publicar la siguiente sesión, seguir la regla de la sesión activa (`src`, badge NUEVO). |
-| Excel fácil (`excel-facil.html`) | Docentes y administrativos | Verde | 6 oct 2026 | Hoja «Escuelas», retos y rutas de menú publicados el 20 oct 2026 (probado en local con Playwright, `curl` en vivo). Falta la lista de detalles de Jorge y revisar los materiales de la asesoría (ROADMAP 32) |
+| Excel fácil (`excel-facil.html`) | Docentes y administrativos | Verde | 2 dic 2026 (los 7 retos de la asesoría hechos en los módulos con Playwright sobre el archivo publicado, idéntico byte a byte al de producción; coinciden con la clave) | 2 dic: arreglada la vista previa del módulo 4, que marcaba toda plantilla como "campo mal escrito" en producción (`docs/QA-NOTES.md #65`); fechas en español, campos para copiar, plantilla con las columnas del usuario y "Cómo se escribe" por campo. Falta: lista de detalles de Jorge, fórmulas del módulo 5 en Excel 2019 (ROADMAP 32) y siguientes mejoras (ROADMAP 50) |
 | Crea tu app educativa (`crea-tu-app.html`, `apps-educativas/`) | Docentes (talleres) | Amarillo | 16 oct 2026 (publicado; probado en local con Playwright) | Revisar PDA contra el PDF de la SEP y el contenido de las 3 apps, decidir licencia, validar con la Dra. Galindo (ROADMAP 35) |
 | Agenda SEPRN (`agenda-prototipo.html`) | Planeación y todas las oficinas (aún nadie: es prototipo) | Amarillo | 21 oct 2026 (publicado; probado en local con Playwright) | Prototipo sin backend. Esperar la respuesta de Planeación sobre campos, catálogos y corte; después construir la versión real (ROADMAP 37) |
 | Protocolos (`protocolos.html`) | Escuelas | Verde | ago 2026 | Ninguno |

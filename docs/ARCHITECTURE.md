@@ -2866,7 +2866,7 @@ sale del navegador y **debe funcionar sin internet** (descargada y abierta con d
 errores de clave y 1 vacía sembrados, 4 grupos de duplicados), trae la hoja `Escuelas`
 (`ESCUELAS_PRACTICA`, 6 escuelas) para practicar BUSCARV, y 7 retos en `Instrucciones`. Es el
 material común de la asesoría "Excel básico"; la clave de respuestas vive en la carta descriptiva
-(local, `docs/insumos/`). "Aprende a hacerlo tú" muestra también la ruta de menú de Excel con
+(fuera del repo, `~/Proyectos/trabajo/Asesorias-OTDE/Excel-basico/`). "Aprende a hacerlo tú" muestra también la ruta de menú de Excel con
 `pasosMenu()` (módulos 1, 2 y 3), no solo la fórmula. Si cambian los datos sembrados, actualizar
 la clave de respuestas de la carta.
 
@@ -2883,6 +2883,21 @@ posición 17; el RFC acepta 19xx o 20xx). `__autoprueba()` en la consola corre 2
 **Un solo `.docx` con todos:** `plantillaCombinada()` envuelve el cuerpo de la plantilla en
 `{#__registros}…{/__registros}` con salto de página dentro de `{^__ultimo}`. Los campos del
 encabezado/pie de página quedan en blanco en ese modo (la página lo avisa).
+
+**Combinar, ayudas para el docente (2 dic 2026):**
+- **Vista previa:** los datos se marcan con ``/`` (uso privado) y se cambian por
+  `<mark>` al pintar. Nunca caracteres de control: docxtemplater los rechaza
+  (`docs/QA-NOTES.md #65`).
+- **Fechas:** `hojaATexto()` pasa por `fechaEnEspanol()` el texto de las celdas numéricas que traen
+  letras (meses y días que SheetJS escribe en inglés). Las celdas de texto no se tocan.
+- **Formato por campo:** `FORMATOS_CAMPO` + `aplicarFormato()` dentro de `datosDe()`: como está,
+  MAYÚSCULAS, `nombrePropio()` (partículas en minúscula, romanos y claves con número en
+  mayúsculas) o `fechaConLetra()` (dd/mm/aaaa o aaaa-mm-dd; lo que no entiende o una fecha
+  imposible se deja igual). Un campo cuyo nombre contiene "fecha" arranca en fecha con letra.
+- **Campos para copiar:** el paso 3 pinta `camposParaCopiar()` con las columnas de
+  `columnasUsables()`, y `descargarPlantillaEjemplo(columnas)` arma la plantilla con ellas; si son
+  las del archivo de práctica, entrega el oficio de ejemplo de siempre
+  (`plantilla_de_ejemplo.docx`, el que usa la carta descriptiva).
 
 **Verificado (6 oct 2026, Playwright con la red externa bloqueada):** cero peticiones de red,
 los 4 grupos de duplicados y los 13 errores sembrados en el archivo de práctica, 59 `.docx` en el

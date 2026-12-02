@@ -1690,3 +1690,22 @@ lo que no entiende ("Por definir", "31 de nov"); probado con las 17 fechas reale
 o se acepta también el texto, o se le pone validación de fecha, y de preferencia las dos. Al
 revisar un endpoint que devuelve "0", confirmar contra la hoja que de verdad no hay nada.
 Pendiente el mismo arreglo en Asesorías (`aseAgendaVisitas_()`, `aseCerrarConTickets_()`).
+
+## 65. Excel fácil: toda plantilla de Word salía como "campo mal escrito"
+
+**Síntoma (2 dic 2026, al hacer los retos de la asesoría):** en el módulo 4 (Combinar), al cargar
+la propia `plantilla_de_ejemplo.docx`, la página decía "La plantilla tiene un campo mal escrito
+cerca de «nombre_completo»" en 5 campos. Pasaba con cualquier plantilla y en producción. Generar
+los documentos sí funcionaba (59 `.docx` correctos), por eso no se notó en la prueba de punta a
+punta del 6 oct.
+
+**Causa raíz:** la vista previa marcaba cada dato con `\u0002`…`\u0003` para resaltarlo después.
+Son caracteres de control, prohibidos en XML 1.0, y docxtemplater 3.71 los rechaza al renderizar
+("There are some XML corrupt characters", `RenderingError` en la consola). `traducirErrorPlantilla()`
+no reconoce ese error y cae en el mensaje genérico de "campo mal escrito", que culpa a la plantilla.
+
+**Fix (`7624306`):** marcas de uso privado ``/``, válidas en XML.
+
+**Regla:** a docxtemplater solo se le pasa texto válido en XML (nada en `\u0000`-`\u001F` salvo
+tabulador y saltos). Un error genérico de "plantilla" puede venir de los datos: revisar la consola
+antes de culpar al `.docx`. Probar cada módulo con la vista previa, no solo la descarga final.
