@@ -16,6 +16,22 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-12-02 · Rotación: prueba en vivo de la Oficina Virtual con los 8 prefijos
+
+| | |
+|---|---|
+| **Fecha** | 2026-12-02 |
+| **Sesión** | `/open`: `main` = `origin/main` (`9afc94f`), Pages `success`, 649 MB. La cuenta activa de `gh` era **`auliamx`** (no se cambió: la sesión no escribió en GitHub). Tocaba rotación; Jorge eligió la Oficina Virtual, la de prueba en vivo más vieja (10 ago, 7 prefijos; `OTDE-CYR-` se agregó el 25 sep y nunca se había consultado en vivo). |
+| **Revisión previa** | Las 4 ramas `?action=consulta` (`manConsultarFolio`, `aseConsultarFolio`, `sopConsultarFolio`, `manejarConsultaCorreo`) y las `*FilasCanonicas_` solo leen: sin escritura, Telegram ni correo. `oficina-virtual.html` en producción es idéntico byte a byte al repo. |
+| **Prueba** | `curl -sL -G` (solo GET) con folio ficticio `<prefijo>9999` y correo `prueba@ejemplo.invalid` en los 8 prefijos de `OV_TIPOS_DE_TRAMITE`: los 8 → `{"status":"no_encontrado"}` en 1-4 s. En Chrome, página en producción: `ABC-9999` → "No reconocemos el formato de ese folio"; `otde-inc-9999` (minúsculas) → indicador "Buscando tu solicitud de Incidencia de acceso…" y después el mensaje genérico de no encontrado; sin errores de consola; bien a escritorio y a 390 px. |
+| **Límite** | `no_encontrado` también sale si la hoja no existe o el correo no coincide: confirma que cada prefijo llega a su backend y responde el contrato, no que pinte bien el estatus de un folio real. Para eso, Jorge consulta un folio suyo con su correo. Sin cambios de código. |
+| **Pendiente** | **Jorge:** regresar `gh` a `educaneza` antes de cualquier escritura (`gh auth switch --hostname github.com --user educaneza`). **3 dic:** confirmar `tktSetup()`, activadores y `PANEL_TOKEN` del Ticket antes de los correos del día 7; instalar el cierre diario de Asesorías y correr "Cerrar las que ya tienen reporte de visita" en Mantenimiento. **4 dic:** apagar v3 del instalador y mover a `_archivo/`. **Antes del 11 dic:** Nancy (15DPR0854V), Alejandro (15DPR1898Z), repetir la revisión del periodo. Siguen los del 30 nov: Marcos (estado nuevo; ALT-0002/0071/0060), profe del instalador, WDSI (ROADMAP 47), MAN-0037. |
+| **Siguiente** | ROADMAP 45 (fechas en texto en Asesorías). |
+| **Documentación actualizada** | Este checkpoint, `docs/TABLERO-SALUD.md` (Oficina Virtual), `docs/SISTEMAS.md` (Oficina Virtual). |
+| **Commits** | El de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-11-30 (cont.) · Instalador de Office: Edge lo bloquea por SmartScreen; la guía explica los dos avisos (ROADMAP 47)
 
 | | |

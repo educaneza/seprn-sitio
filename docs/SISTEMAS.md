@@ -1404,6 +1404,10 @@ Formación Docente — es una utilidad de una sola pantalla que continúa un tr�
   `Correos-institucionales/webform-2026-2027/` (v4) — mismos IDs de implementación de siempre.
   Verificado en vivo con `curl` para los 7 prefijos: todos responden `{"status":"no_encontrado"}`
   para un folio inventado, confirmando el código nuevo en producción.
+- **Prueba en vivo de los 8 prefijos (2 dic 2026)**: misma prueba con `curl` (solo GET, folio
+  `<prefijo>9999`, correo ficticio), ya con `OTDE-CYR-`: los 8 → `no_encontrado`. Recorrido en
+  Chrome sobre producción (prefijo desconocido, folio en minúsculas, celular y escritorio) sin
+  errores. Las ramas de consulta de los 4 backends solo leen.
 - **Bug real cazado en el primer despliegue de `WebApp.gs`**: un `const` de nivel superior
   (`MAPA_PREFIJO_HOJA_CONSULTA`) que leía `HOJA_ALTA`/`HOJA_CAMBIO`/`HOJA_RESET`/
   `HOJA_INCIDENCIAS` (definidas en los otros archivos del proyecto) tronaba
