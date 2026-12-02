@@ -16,6 +16,23 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-12-02 (cont. 2) · Avisos que no salieron: "Sí" solo si sale el correo (ROADMAP 48) y aviso emergente en la hoja en 4 servicios
+
+| | |
+|---|---|
+| **Fecha** | 2026-12-02 |
+| **Sesión** | `/open`: `gh` en `educaneza`, `main` = `origin/main` (`32a63f5`), Pages `success`, 649 MB, sin rotación. Jorge eligió el "Siguiente" (ROADMAP 48) y después pidió la mejora que sugirió el revisor en todos los servicios donde aplicara. |
+| **ROADMAP 48** | `aseNotificarFechaProgramada()` regresa `true`/`false` y `aseOnEditProgramacion` solo pone "Sí" si salió. Mantenimiento tenía lo mismo en 4 avisos: `manNotificarCierre`, `manNotificarRechazo`, `manNotificarFechaProgramada` y `manNotificarTecnicoAsignado` regresan `true`/`false` (sin correo del solicitante = `true`; técnico fuera de `MAN_TECNICOS` = `false`, para que salga al corregir el nombre). `manMarcarResueltoPorFolio_(folio, avisoEnviado)` no pone el "Sí" si el correo falló; el menú "Cerrar las que ya tienen reporte de visita" lo dice en su cuadro final. El cierre con reporte de visita (`doPost`) no cambia: si su correo falla, truena antes de marcar. Soporte tenía el mismo defecto en `sopOnEditCierre` (lo encontró la segunda parte): corregido igual. |
+| **Aviso emergente** | Cada `onEdit` que manda correo junta los folios que no salieron y muestra **un** `toast` (título "OTDE · No salió el correo", se queda hasta cerrarlo) con cómo reintentar: `aseAvisarCorreoNoEnviado_`, `manAvisarCorreoNoEnviado_`, `sopAvisarCorreoNoEnviado_`; en Correo, `correoAnotarNoEnviado_`/`correoAvisarNoEnviados_` en `OnEdit.gs` (los 5 `*RevisarEdicion` y `segProcesarRechazo_`), con la causa del error. Rechazo sin correo personal: el aviso pide poner "Rechazada" a mano. El texto de reintento del cierre cambió a "borra la celda de Estatus y vuelve a elegir Resuelto" (también en el Telegram y el menú de Asesorías v24). Formación Docente, Oficios, Ticket, Ceremonias y Estrategias no aplican (sin correo por edición, o activadores por horario). |
+| **Verificación** | `/probar-gs`: `ejemplos/avisos-si-2dic.js` (8) y `ejemplos/avisos-hoja-2dic.js` (12), nuevos; `fechas-asesorias-2dic.js` (17) y `cierres-27nov.js` (18) siguen en verde. El simulador ahora guarda los `toast` (`env.toasts`). Dos pasadas de `revisor-apps-script`: nada grave; se aplicaron sus ajustes menores. Publicado con `desplegar.sh`, código idéntico al repo: **Asesorías v26, Mantenimiento v35, Soporte v14, Correo v39** (v25 y v34 fueron la primera parte). `curl` GET `?action=consulta` con folio ficticio → `no_encontrado` en los 4. Sin prueba en vivo con un correo que falle. |
+| **No confirmado** | Si el `toast` de un activador instalable (corre como Jorge) se le muestra a Nancy, Alejandro o Marcos cuando editan ellos. Prueba propuesta: copia de una hoja con un activador que solo haga `toast`, editada por Nancy con la hoja de Jorge cerrada. Tampoco si volver a elegir el mismo valor (fecha, contraseña, "¿Reset listo?") vuelve a disparar el `onEdit`; si dos activadores fallan en la misma edición, el segundo aviso tapa al primero (aceptado). |
+| **Pendiente** | **Jorge:** probar el `toast` con Nancy (arriba). Siguen los del checkpoint anterior: hoy, "Aplicar validación y semáforo" en Asesorías y hoja en español de México; **3 dic**, `tktSetup()`, activadores y `PANEL_TOKEN` del Ticket, cierre diario de Asesorías y "Cerrar las que ya tienen reporte de visita" en Mantenimiento; **4 dic**, apagar v3 del instalador y mover a `_archivo/`; **antes del 11 dic**, Nancy (15DPR0854V), Alejandro (15DPR1898Z) y repetir la revisión del periodo. Marcos, profe del instalador, WDSI (ROADMAP 47), MAN-0037. |
+| **Siguiente** | Oficios 2E (ROADMAP 27). |
+| **Documentación actualizada** | Este checkpoint, `docs/ROADMAP.md` (48 hecho), `docs/SISTEMAS.md` (Asesorías, Mantenimiento, Soporte, Correo), `docs/ARCHITECTURE.md §39`, `docs/TABLERO-SALUD.md` (4 filas), `CLAUDE.md` (regla común de avisos y pendiente de Asesorías), `.claude/skills/probar-gs/SKILL.md`. |
+| **Commits** | El de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-12-02 (cont.) · Asesorías v24: fecha programada en texto, "Sí" solo si sale el correo y duplicados sin cerrar (ROADMAP 45)
 
 | | |

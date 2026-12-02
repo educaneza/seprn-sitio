@@ -136,6 +136,11 @@ diseño libre para niños, solo el sello de crédito al pie.
   (`sopReordenarColumnas_()`), ya corrido en producción. "Fecha de atención" ya no depende de
   estar en la columna R: si falta, `sopOnEditCierre` la agrega al final. Ver
   `docs/ARCHITECTURE.md §33`.
+- **Versión 14 (2 dic 2026) — avisos que no salieron (ROADMAP 48)**: `sopOnEditCierre` ponía
+  "Sí" aunque el correo de cierre fallara. Ahora `sopNotificarCierreSolicitante()` regresa
+  `true`/`false` y solo se marca si salió (o si no hay correo); si no, `sopAvisarCorreoNoEnviado_()`
+  muestra un aviso emergente en la hoja. "Fecha de atención" se sigue anotando igual. Probado en
+  Node, sin prueba en vivo.
 
 ### `apps-script/mantenimiento.gs`
 - **Nuevo (ago 2026)**: conectado a un Google Sheet propio (hojas `Solicitudes` y
@@ -333,9 +338,18 @@ diseño libre para niños, solo el sello de crédito al pie.
     reporte de visita" (`manCerrarConReporte()`): toma el último reporte de cada folio, pide
     confirmación y manda el correo de cierre normal.
   - Revisión del 27 nov (`revisor-apps-script`), riesgos menores aceptados por ahora: el "Sí"
-    de la notificación se pone aunque `manNotificarCierre` falle en silencio (cuota), y un
+    de la notificación se pone aunque `manNotificarCierre` falle en silencio (cuota; **resuelto
+    en v34**, abajo), y un
     reintento del técnico tras un envío que sí llegó responde `resuelta: false` y repite el
     correo del reporte (el reporte no usa `ID de envío`).
+  - **Versiones 34 y 35 (2 dic 2026) — avisos que no salieron (ROADMAP 48)**: los 4 avisos por
+    `onEdit` (`manNotificarCierre`, `manNotificarRechazo`, `manNotificarFechaProgramada`,
+    `manNotificarTecnicoAsignado`) regresan `true`/`false` y solo se pone "Sí" si salió (sin
+    correo del solicitante cuenta como enviado; un técnico que no está en `MAN_TECNICOS` da
+    `false`, para que el aviso salga al corregir el nombre). `manMarcarResueltoPorFolio_(folio,
+    avisoEnviado)` y el menú "Cerrar las que ya tienen reporte de visita" no ponen "Sí" si el
+    correo falló, y el cuadro final dice qué folios. `manAvisarCorreoNoEnviado_()`: aviso
+    emergente en la hoja con el folio y cómo reintentar (o los nombres válidos del técnico).
 
 ### `apps-script/asesorias.gs`
 - **Nuevo (ago 2026)**: mismo patrón que `mantenimiento.gs` (Sheet propio con hojas
@@ -477,6 +491,12 @@ diseño libre para niños, solo el sello de crédito al pie.
   tickets: Telegram y cuadro del menú los listan para Nancy (se repite cada noche hasta que los
   cierre). Publicado con `desplegar.sh`, idéntico al repo; `curl` GET responde. Sin prueba en vivo
   con una fecha en texto. Pendiente aparte: ROADMAP 48.
+- **Versiones 25 y 26 (2 dic 2026) — avisos que no salieron (ROADMAP 48)**:
+  `aseNotificarFechaProgramada()` regresa `true`/`false` y `aseOnEditProgramacion` solo pone
+  "Sí" si salió. Si falla un aviso de cierre o de fecha, `aseAvisarCorreoNoEnviado_()` muestra
+  un aviso emergente en la hoja con el folio y cómo reenviarlo (cierre: borrar Estatus y volver
+  a elegir Resuelto; fecha: volver a escribirla). Probado en Node, sin prueba en vivo; sin
+  confirmar que el aviso le aparezca a Nancy (el activador corre como Jorge).
 
 ### `apps-script/formacion-docente.gs`
 **Desplegado en producción desde jul 2026** (Spreadsheet real `Formacion_Docente_2026_2027`, URL real ya pegada en `APPS_SCRIPT_URL` de `formacion-docente.html`; la extinta `jornada-verano-2026.html` compartió este mismo backend hasta su eliminación el 13 jul 2026).
@@ -1230,6 +1250,13 @@ arquitectura completo en `docs/ARCHITECTURE.md §16`. Resumen operativo:
     desde Chrome para que corriera el `onEdit` (salieron los 8 avisos). "Aplicar validación y
     semáforo" ya corrido: la lista nueva está en las 5 hojas. Una escritura por la API no dispara
     el `onEdit`: para cerrar con aviso, elegir en la hoja.
+- **Aviso emergente cuando un correo no sale (2 dic 2026, v39):** los 5 `*RevisarEdicion` y
+  `segProcesarRechazo_()` ya dejaban "Usuario enviado"/"Rechazo notificado" sin "Sí" si el envío
+  fallaba, pero solo lo anotaban en el registro. Ahora llaman a `correoAnotarNoEnviado_()` y
+  `onEditWebform` termina con `correoAvisarNoEnviados_()` (`OnEdit.gs`): un solo aviso en la hoja
+  con folio, cómo reintentar y la causa del error. Un rechazo sin correo personal pide poner
+  "Rechazada" a mano (antes se quedaba en "Solicitud recibida" sin que se notara). Sin confirmar
+  que el aviso le aparezca a Marcos (el activador corre como Jorge).
 
 ### Mantenimiento (página propia desde el 27 ago 2026, ver `mantenimiento.html`)
 Ya no es solo texto ("solicita por oficio y vía estructura") — formulario "Solicitar

@@ -1484,6 +1484,7 @@ function manOnEditCierre(e) {
     const filaInicio = Math.max(e.range.getRow(), 2);
     const filaFin = e.range.getRow() + e.range.getNumRows() - 1;
 
+    const fallas = [];
     for (let fila = filaInicio; fila <= filaFin; fila++) {
       const estatus = String(hoja.getRange(fila, colEstatus).getValue()).trim();
       if (estatus !== 'Resuelto' && estatus !== 'Rechazado') continue;
@@ -1492,13 +1493,13 @@ function manOnEditCierre(e) {
       if (yaNotificado === 'Sí') continue;
 
       const datosFila = manFilaCanonica_(hoja, fila, ENCABEZADOS_MAN_SOLICITUDES);
-      if (estatus === 'Resuelto') {
-        manNotificarCierre(datosFila);
-      } else {
-        manNotificarRechazo(datosFila);
-      }
-      hoja.getRange(fila, colNotificacion).setValue('Sí');
+      const avisoOk = estatus === 'Resuelto' ? manNotificarCierre(datosFila) : manNotificarRechazo(datosFila);
+      // Solo si el correo salió: vacío = el aviso quedó pendiente (docs/QA-NOTES.md #8/#40).
+      if (avisoOk) hoja.getRange(fila, colNotificacion).setValue('Sí');
+      else fallas.push(datosFila[MS['Folio']] + ' (' + (estatus === 'Resuelto' ? 'cierre' : 'rechazo') +
+        '): para reenviarlo, borra la celda de Estatus y vuelve a elegir ' + estatus);
     }
+    manAvisarCorreoNoEnviado_(fallas);
   } catch (err) {
     // Silencioso: un fallo aquí no debe romper la edición del Sheet
   }
@@ -1519,7 +1520,8 @@ function manNotificarCierre(fila) {
     const notas = fila[MS['Notas de revisión']];
     const tipoSolicitante = String(fila[MS['Tipo de solicitante']] || '').trim();
 
-    if (!correo) return;
+    // Sin correo no hay a quién avisar: cuenta como atendido (nada que reintentar).
+    if (!correo) return true;
 
     const contactos = manFiltrarContactosPorTipo(
       manBuscarContactosZonaSector(sector, zona), tipoSolicitante);
@@ -1549,8 +1551,11 @@ function manNotificarCierre(fila) {
     };
     if (cc) opciones.cc = cc;
     manEnviarCorreo_(opciones);
+    return true;
   } catch (err) {
-    // Silencioso: el Sheet ya quedó actualizado aunque falle este aviso
+    // El Sheet ya quedó actualizado; false = quien llama no marca "Sí" y el aviso queda pendiente.
+    console.error('manNotificarCierre: ' + err.message);
+    return false;
   }
 }
 
@@ -1572,7 +1577,8 @@ function manNotificarRechazo(fila) {
     const motivo = String(fila[MS['Notas de revisión']] || '').trim();
     const tipoSolicitante = String(fila[MS['Tipo de solicitante']] || '').trim();
 
-    if (!correo) return;
+    // Sin correo no hay a quién avisar: cuenta como atendido (nada que reintentar).
+    if (!correo) return true;
 
     const contactos = manFiltrarContactosPorTipo(
       manBuscarContactosZonaSector(sector, zona), tipoSolicitante);
@@ -1602,8 +1608,11 @@ function manNotificarRechazo(fila) {
     };
     if (cc) opciones.cc = cc;
     manEnviarCorreo_(opciones);
+    return true;
   } catch (err) {
-    // Silencioso: el Sheet ya quedó actualizado aunque falle este aviso
+    // El Sheet ya quedó actualizado; false = quien llama no marca "Sí" y el aviso queda pendiente.
+    console.error('manNotificarRechazo: ' + err.message);
+    return false;
   }
 }
 
@@ -1632,30 +1641,53 @@ function manOnEditProgramacion(e) {
     const filaInicio = Math.max(e.range.getRow(), 2);
     const filaFin = e.range.getRow() + e.range.getNumRows() - 1;
 
+    const fallas = [];
     for (let fila = filaInicio; fila <= filaFin; fila++) {
       const datosFila = manFilaCanonica_(hoja, fila, ENCABEZADOS_MAN_SOLICITUDES);
+      const folio = datosFila[MS['Folio']];
       const fechaProgramada = datosFila[COL_MAN_FECHA_PROGRAMADA - 1];
       const tecnicoAsignado = String(datosFila[COL_MAN_TECNICO_ASIGNADO - 1] || '').trim();
 
       if (fechaProgramada) {
         const yaNotificadoFecha = String(datosFila[COL_MAN_NOTIFICACION_PROGRAMADA - 1] || '').trim();
         if (yaNotificadoFecha !== 'Sí') {
-          manNotificarFechaProgramada(datosFila);
-          hoja.getRange(fila, manCol_(hoja, 'Notificación de fecha programada enviada')).setValue('Sí');
+          if (manNotificarFechaProgramada(datosFila)) {
+            hoja.getRange(fila, manCol_(hoja, 'Notificación de fecha programada enviada')).setValue('Sí');
+          } else {
+            fallas.push(folio + ' (fecha programada, a la escuela): para reenviarlo, vuelve a escribir la fecha');
+          }
         }
       }
 
       if (fechaProgramada && tecnicoAsignado) {
         const yaNotificadoTecnico = String(datosFila[COL_MAN_NOTIFICACION_TECNICO - 1] || '').trim();
         if (yaNotificadoTecnico !== 'Sí') {
-          manNotificarTecnicoAsignado(datosFila);
-          hoja.getRange(fila, manCol_(hoja, 'Notificación a técnico enviada')).setValue('Sí');
+          if (manNotificarTecnicoAsignado(datosFila)) {
+            hoja.getRange(fila, manCol_(hoja, 'Notificación a técnico enviada')).setValue('Sí');
+          } else if (!MAN_TECNICOS[tecnicoAsignado]) {
+            fallas.push(folio + ' (técnico): "' + tecnicoAsignado + '" no está en la lista de técnicos; escribe el nombre como ' +
+              Object.keys(MAN_TECNICOS).join(' o '));
+          } else {
+            fallas.push(folio + ' (al técnico): para reenviarlo, vuelve a elegir el técnico asignado');
+          }
         }
       }
     }
+    manAvisarCorreoNoEnviado_(fallas);
   } catch (err) {
     // Silencioso: un fallo aquí no debe romper la edición del Sheet
   }
+}
+
+// ── Aviso emergente en la hoja cuando un correo que dispara una edición no salió
+// (2 dic 2026). Antes el único rastro era la columna "Notificación… enviada" vacía y un
+// error en Ejecuciones. Un solo aviso por edición con todos los folios; se queda hasta
+// que lo cierren (-1). Si no hay hoja abierta (activador por horario), no hace nada. ──
+function manAvisarCorreoNoEnviado_(fallas) {
+  if (!fallas || !fallas.length) return;
+  try {
+    SpreadsheetApp.getActiveSpreadsheet().toast(fallas.join(' · '), 'OTDE · No salió el correo', -1);
+  } catch (err) {}
 }
 
 // ── Avisa que ya hay fecha de visita programada: un solo correo (to =
@@ -1676,7 +1708,8 @@ function manNotificarFechaProgramada(fila) {
       ? Utilities.formatDate(fechaProgramadaRaw, 'America/Mexico_City', 'dd/MM/yyyy')
       : String(fechaProgramadaRaw || '');
 
-    if (!correo) return;
+    // Sin correo no hay a quién avisar: cuenta como atendido (nada que reintentar).
+    if (!correo) return true;
 
     const contactos = manFiltrarContactosPorTipo(
       manBuscarContactosZonaSector(sector, zona), tipoSolicitante);
@@ -1705,8 +1738,11 @@ function manNotificarFechaProgramada(fila) {
     };
     if (cc) opciones.cc = cc;
     manEnviarCorreo_(opciones);
+    return true;
   } catch (err) {
-    // Silencioso: el Sheet ya quedó actualizado aunque falle este aviso
+    // El Sheet ya quedó actualizado; false = quien llama no marca "Sí" y el aviso queda pendiente.
+    console.error('manNotificarFechaProgramada: ' + err.message);
+    return false;
   }
 }
 
@@ -1729,7 +1765,9 @@ function manNotificarTecnicoAsignado(fila) {
     const equipos = fila[MS['Equipos con falla']];
     const tecnico = String(fila[COL_MAN_TECNICO_ASIGNADO - 1] || '').trim();
     const correoTecnico = MAN_TECNICOS[tecnico];
-    if (!correoTecnico) return; // el texto capturado no coincide con MAN_TECNICOS
+    // El texto capturado no coincide con MAN_TECNICOS: false, para que el aviso salga al
+    // corregir el nombre (la columna se queda vacía en vez de decir "Sí").
+    if (!correoTecnico) return false;
 
     const fechaProgramadaRaw = fila[COL_MAN_FECHA_PROGRAMADA - 1];
     const fechaProgramada = fechaProgramadaRaw instanceof Date
@@ -1765,8 +1803,11 @@ function manNotificarTecnicoAsignado(fila) {
       name: 'OTDE | Oficina de Tecnología para el Desarrollo Educativo',
       replyTo: 'otde.nezahualcoyotl@dee.edu.mx'
     });
+    return true;
   } catch (err) {
-    // Silencioso: el Sheet ya quedó actualizado aunque falle este aviso
+    // El Sheet ya quedó actualizado; false = quien llama no marca "Sí" y el aviso queda pendiente.
+    console.error('manNotificarTecnicoAsignado: ' + err.message);
+    return false;
   }
 }
 
@@ -1817,8 +1858,9 @@ function manSePuedeCerrarConReporte_(estatus, segundaVisita) {
 
 // Escribe Resuelto + "Notificación de cierre enviada" = Sí en la fila del folio. Un
 // setValue() desde el script no dispara manOnEditCierre, así que el "Sí" lo pone aquí
-// quien ya mandó (o decidió no mandar) el aviso. Devuelve true si encontró el folio.
-function manMarcarResueltoPorFolio_(folio) {
+// quien ya mandó (o decidió no mandar) el aviso. Con avisoEnviado === false deja el
+// "Sí" sin escribir (el correo falló: aviso pendiente). Devuelve true si encontró el folio.
+function manMarcarResueltoPorFolio_(folio, avisoEnviado) {
   const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_MAN_SOLICITUDES);
   if (!hoja || hoja.getLastRow() < 2) return false;
   const colFolio = manCol_(hoja, 'Folio');
@@ -1826,7 +1868,7 @@ function manMarcarResueltoPorFolio_(folio) {
   for (let i = 0; i < folios.length; i++) {
     if (String(folios[i][0]).trim().toUpperCase() !== folio) continue;
     hoja.getRange(i + 2, manCol_(hoja, 'Estatus')).setValue('Resuelto');
-    hoja.getRange(i + 2, manCol_(hoja, 'Notificación de cierre enviada')).setValue('Sí');
+    if (avisoEnviado !== false) hoja.getRange(i + 2, manCol_(hoja, 'Notificación de cierre enviada')).setValue('Sí');
     return true;
   }
   return false;
@@ -1866,11 +1908,16 @@ function manCerrarConReporte() {
     ui.ButtonSet.YES_NO);
   if (resp !== ui.Button.YES) return;
 
+  const sinAviso = [];
   porCerrar.forEach(function (r) {
-    manNotificarCierre(r);
-    manMarcarResueltoPorFolio_(String(r[MS['Folio']]).trim().toUpperCase());
+    const avisoOk = manNotificarCierre(r);
+    if (!avisoOk) sinAviso.push(r[MS['Folio']]);
+    manMarcarResueltoPorFolio_(String(r[MS['Folio']]).trim().toUpperCase(), avisoOk);
   });
-  ui.alert('Listo: ' + porCerrar.length + ' solicitud(es) en Resuelto.');
+  ui.alert('Listo: ' + porCerrar.length + ' solicitud(es) en Resuelto.' + (sinAviso.length
+    ? '\n\nEl correo de cierre no salió en: ' + sinAviso.join(', ') +
+      '. Para reenviarlo, borra la celda de Estatus y vuelve a elegir Resuelto.'
+    : ''));
 }
 
 // ── Busca la fila de "Reportes de visita" con ese folio. Regresa

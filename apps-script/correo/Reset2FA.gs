@@ -194,6 +194,7 @@ function resetRevisarEdicion(e) {
       SpreadsheetApp.flush();
     } catch (err) {
       Logger.log('❌ Error notificando reset fila ' + f + ': ' + err.message);
+      correoAnotarNoEnviado_(hoja, f, 'vuelve a elegir "¿Reset listo?"', '', err);
     }
   }
 }

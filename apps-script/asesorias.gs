@@ -1118,6 +1118,7 @@ function aseOnEditCierre(e) {
     const filaInicio = Math.max(e.range.getRow(), 2);
     const filaFin = e.range.getRow() + e.range.getNumRows() - 1;
 
+    const fallas = [];
     for (let fila = filaInicio; fila <= filaFin; fila++) {
       const estatus = String(hoja.getRange(fila, colEstatus).getValue()).trim();
       if (estatus !== 'Resuelto') continue;
@@ -1126,8 +1127,11 @@ function aseOnEditCierre(e) {
       if (yaNotificado === 'Sí') continue;
 
       // Solo si el correo salió: vacío = el aviso quedó pendiente (docs/QA-NOTES.md #8/#40).
-      if (aseNotificarCierre(aseFilaCanonica_(hoja, fila))) hoja.getRange(fila, colNotificacion).setValue('Sí');
+      const datos = aseFilaCanonica_(hoja, fila);
+      if (aseNotificarCierre(datos)) hoja.getRange(fila, colNotificacion).setValue('Sí');
+      else fallas.push(datos[ASE['Folio']] + ' (cierre): para reenviarlo, borra la celda de Estatus y vuelve a elegir Resuelto');
     }
+    aseAvisarCorreoNoEnviado_(fallas);
   } catch (err) {
     // Silencioso: un fallo aquí no debe romper la edición del Sheet
   }
@@ -1209,6 +1213,7 @@ function aseOnEditProgramacion(e) {
     const filaInicio = Math.max(e.range.getRow(), 2);
     const filaFin = e.range.getRow() + e.range.getNumRows() - 1;
 
+    const fallas = [];
     for (let fila = filaInicio; fila <= filaFin; fila++) {
       const fechaProgramada = hoja.getRange(fila, colFecha).getValue();
       if (!fechaProgramada) continue;
@@ -1216,12 +1221,26 @@ function aseOnEditProgramacion(e) {
       const yaNotificado = String(hoja.getRange(fila, colNotificacion).getValue()).trim();
       if (yaNotificado === 'Sí') continue;
 
-      aseNotificarFechaProgramada(aseFilaCanonica_(hoja, fila));
-      hoja.getRange(fila, colNotificacion).setValue('Sí');
+      // Solo si el correo salió: vacío = el aviso quedó pendiente (docs/QA-NOTES.md #8/#40).
+      const datos = aseFilaCanonica_(hoja, fila);
+      if (aseNotificarFechaProgramada(datos)) hoja.getRange(fila, colNotificacion).setValue('Sí');
+      else fallas.push(datos[ASE['Folio']] + ' (fecha programada): para reenviarlo, vuelve a escribir la fecha');
     }
+    aseAvisarCorreoNoEnviado_(fallas);
   } catch (err) {
     // Silencioso: un fallo aquí no debe romper la edición del Sheet
   }
+}
+
+// ── Aviso emergente en la hoja cuando un correo que dispara una edición no salió
+// (2 dic 2026). Antes el único rastro era la columna "Notificación… enviada" vacía y un
+// error en Ejecuciones. Un solo aviso por edición con todos los folios; se queda hasta
+// que lo cierren (-1). Si no hay hoja abierta (activador por horario), no hace nada. ──
+function aseAvisarCorreoNoEnviado_(fallas) {
+  if (!fallas || !fallas.length) return;
+  try {
+    SpreadsheetApp.getActiveSpreadsheet().toast(fallas.join(' · '), 'OTDE · No salió el correo', -1);
+  } catch (err) {}
 }
 
 // ── Avisa que ya hay fecha de visita programada: un solo correo (to =
@@ -1244,7 +1263,8 @@ function aseNotificarFechaProgramada(fila) {
       ? Utilities.formatDate(fechaProgramadaRaw, 'America/Mexico_City', 'dd/MM/yyyy')
       : String(fechaProgramadaRaw || '');
 
-    if (!correo) return;
+    // Sin correo no hay a quién avisar: cuenta como atendido (nada que reintentar).
+    if (!correo) return true;
 
     const contactos = aseFiltrarContactosPorTipo(
       aseBuscarContactosZonaSector(sector, zona), tipoSolicitante);
@@ -1273,8 +1293,11 @@ function aseNotificarFechaProgramada(fila) {
     };
     if (cc) opciones.cc = cc;
     aseEnviarCorreo_(opciones);
+    return true;
   } catch (err) {
-    // Silencioso: el Sheet ya quedó actualizado aunque falle este aviso
+    // El Sheet ya quedó actualizado; false = quien llama no marca "Sí" y el aviso queda pendiente.
+    console.error('aseNotificarFechaProgramada: ' + err.message);
+    return false;
   }
 }
 
@@ -1519,7 +1542,7 @@ function aseAvisarCierresConTickets_(cerradas, sinCerrar) {
     if (cerradas.length) {
       texto += '✅ *Asesorías cerradas con los tickets de salida*\n' +
         cerradas.map(function (c) {
-          return linea(c) + (c.avisoOk === false ? ' — el correo de cierre no salió: vuelve a elegir Resuelto en Estatus para reenviarlo' : '');
+          return linea(c) + (c.avisoOk === false ? ' — el correo de cierre no salió: para reenviarlo, borra la celda de Estatus y vuelve a elegir Resuelto' : '');
         }).join('\n') +
         '\nRevisa *Asistentes* con la lista de asistencia: no todos llenan el ticket.';
     }
@@ -1547,7 +1570,7 @@ function aseCerrarConTicketsMenu() {
     const sinCerrar = cerradas.sinCerrar || [];
     let msg = cerradas.length
       ? 'Cerradas ' + cerradas.length + ':\n\n' + cerradas.map(function (c) {
-          return c.folio + ' — ' + c.tickets + ' ticket(s)' + (c.avisoOk === false ? ' (el correo de cierre no salió: vuelve a elegir Resuelto en Estatus para reenviarlo)' : '');
+          return c.folio + ' — ' + c.tickets + ' ticket(s)' + (c.avisoOk === false ? ' (el correo de cierre no salió: para reenviarlo, borra la celda de Estatus y vuelve a elegir Resuelto)' : '');
         }).join('\n') + '\n\nRevisa Asistentes con la lista de asistencia.'
       : 'No hay asesorías de Banco de Materiales y Chuka con fecha ya pasada y tickets de salida por cerrar.';
     if (sinCerrar.length) {

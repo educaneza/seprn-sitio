@@ -64,6 +64,7 @@ console.log(env.resumen(), env.correos.map(c => c.to + ' · ' + c.subject), env.
   otro. Así se prueba el contrato de verdad, no una respuesta escrita a mano.
 - **Proyecto de varios archivos** (`correo/`, `membrete/`): cargar todos los que lista
   `apps-script/proyectos-clasp.json` para ese proyecto, en ese orden.
+- `env.toasts` guarda los avisos emergentes (`{mensaje, titulo, segundos}`).
 - `env.escrituras` trae cada `setValue`/`appendRow` con su encabezado; `env.telegram` los
   `payload` (revisar que un `_` sin pareja no tumbe el Markdown, `docs/QA-NOTES.md #24`).
 

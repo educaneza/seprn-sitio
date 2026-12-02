@@ -1221,8 +1221,11 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     Microsoft (confirmar si acepta organizaciones de México). Mientras no haya firma: no cambiar el
     `.exe` sin necesidad, porque cada cambio reinicia la reputación.
 
-48. **Asesorías: el aviso de fecha programada marca "Sí" aunque el correo falle** (abierto 2 dic
-    2026, revisor de Apps Script). `aseOnEditProgramacion` pone `Notificación de fecha programada
+48. ~~**Asesorías: el aviso de fecha programada marca "Sí" aunque el correo falle**~~ — **desplegado
+    el 2 dic 2026** (Asesorías v25-v26; Mantenimiento v34-v35 tenía lo mismo en cierre, rechazo,
+    fecha y técnico; Soporte v14 en el cierre). Además, aviso emergente en la hoja cuando un correo
+    no sale (los 3 y Correo v39). Falta confirmar que el aviso le aparece a quien edita (no solo a
+    Jorge). Historia: (abierto 2 dic 2026, revisor de Apps Script). `aseOnEditProgramacion` pone `Notificación de fecha programada
     enviada` = Sí después de `aseNotificarFechaProgramada()`, que se traga el error. Mismo defecto
     de `docs/QA-NOTES.md #8` que v24 corrigió en el cierre: que la función regrese `true`/`false`
     como `aseNotificarCierre()` y solo marcar si salió. Revisar si Mantenimiento tiene lo mismo.

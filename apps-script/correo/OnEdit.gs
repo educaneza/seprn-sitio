@@ -15,6 +15,7 @@
  */
 function onEditWebform(e) {
   if (!e || !e.range) return;
+  CORREO_NO_ENVIADOS_ = [];
 
   const nombreHoja = e.range.getSheet().getName();
 
@@ -39,6 +40,35 @@ function onEditWebform(e) {
   // Seguimiento de SIGEE y rechazos (Seguimiento.gs): corre después de la
   // revisión de cada tipo, para leer el estado ya actualizado.
   segRevisarEdicion_(e);
+
+  correoAvisarNoEnviados_();
+}
+
+// ── Aviso emergente cuando un correo que dispara una edición no salió (2 dic 2026).
+// Antes solo quedaba en el registro (Logger) y la columna vacía. Cada revisión anota
+// el folio con correoAnotarNoEnviado_() y al final sale un solo aviso con todos; se
+// queda hasta que lo cierren (-1). ──
+var CORREO_NO_ENVIADOS_ = []; // var: la usan varios archivos del proyecto
+
+// `err` (opcional): la causa va al final, para no reintentar a ciegas si el problema es
+// el dato (un correo personal vacío o mal escrito) y no el envío.
+function correoAnotarNoEnviado_(hoja, fila, comoReintentar, que, err) {
+  try {
+    const headers = hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0]
+      .map(function (h) { return (h || '').toString().trim(); });
+    const iFolio = indexOfHeader(headers, 'Folio');
+    const folio = iFolio === -1 ? 'fila ' + fila : String(hoja.getRange(fila, iFolio + 1).getValue()).trim() || 'fila ' + fila;
+    const causa = err && err.message ? ' (causa: ' + String(err.message).slice(0, 80) + ')' : '';
+    CORREO_NO_ENVIADOS_.push(folio + (que ? ' (' + que + ')' : '') + ': ' + comoReintentar + causa);
+  } catch (err) {}
+}
+
+function correoAvisarNoEnviados_() {
+  if (!CORREO_NO_ENVIADOS_.length) return;
+  try {
+    SpreadsheetApp.getActiveSpreadsheet().toast(CORREO_NO_ENVIADOS_.join(' · '), 'OTDE · No salió el correo', -1);
+  } catch (err) {}
+  CORREO_NO_ENVIADOS_ = [];
 }
 
 /**

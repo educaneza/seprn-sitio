@@ -3541,9 +3541,15 @@ la evidencia que ya llega sola.
   para corregirlo con la lista.
 - **Escribir el Estatus desde el script no dispara `onEdit`.** Por eso cada cierre automático
   manda su propio correo y pone `Notificación de cierre enviada` = Sí; así, si después alguien
-  edita la fila, el `onEdit` no repite el aviso. En Asesorías el "Sí" solo se pone si el correo
-  salió (`aseNotificarCierre()` regresa `true`/`false`); si no, el Telegram pide volver a elegir
-  Resuelto para reenviarlo.
+  edita la fila, el `onEdit` no repite el aviso. El "Sí" solo se pone si el correo salió: las
+  funciones de aviso regresan `true`/`false` (sin correo del solicitante = `true`), y quien llama
+  marca solo con `true`.
+- **Aviso emergente cuando un correo no sale** (2 dic 2026, Asesorías, Mantenimiento, Soporte y
+  Correo): cada `onEdit` junta los folios que fallaron y al final muestra un solo
+  `toast(…, 'OTDE · No salió el correo', -1)` con cómo reintentar (`xxxAvisarCorreoNoEnviado_()`;
+  en Correo, `correoAnotarNoEnviado_()` + `correoAvisarNoEnviados_()` con una global `var` que
+  `onEditWebform` reinicia). Para reintentar un cierre: borrar la celda de Estatus y volver a
+  elegir el valor. Los activadores por horario no tienen hoja abierta: ahí el aviso es Telegram.
 - **La fecha programada puede venir como texto** (`docs/QA-NOTES.md #64`): los dos backends la
   leen con `manFechaProgramadaComoDate_()` / `aseFechaProgramadaComoDate_()`, nunca solo con
   `instanceof Date`.
@@ -3552,5 +3558,5 @@ la evidencia que ya llega sola.
 - **Contrato entre proyectos**: Asesorías es cliente de Ticket como ya lo era de Mantenimiento
   (`aseVerificarMantenimiento_()`): `UrlFetchApp` + `PANEL_TOKEN` compartido, sin servicios
   nuevos. Un `PANEL_TOKEN` nuevo (ROADMAP 36) también va en el proyecto del Ticket.
-- Prueba en Node: `.claude/skills/probar-gs/ejemplos/cierres-27nov.js` y
-  `fechas-asesorias-2dic.js`.
+- Prueba en Node: `.claude/skills/probar-gs/ejemplos/cierres-27nov.js`,
+  `fechas-asesorias-2dic.js`, `avisos-si-2dic.js` y `avisos-hoja-2dic.js`.

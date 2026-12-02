@@ -212,6 +212,7 @@ function incidenciaRevisarEdicion(e) {
       SpreadsheetApp.flush();
     } catch (err) {
       Logger.log('❌ Error enviando credenciales fila ' + f + ': ' + err.message);
+      correoAnotarNoEnviado_(hoja, f, 'vuelve a escribir la contraseña asignada', '', err);
       // Antes el error solo quedaba en el Logger. "Error: …" no es afirmativo,
       // así que volver a editar la contraseña reintenta el envío.
       hoja.getRange(f, idxEnviado + 1).setValue('Error: ' + String(err.message).slice(0, 80));

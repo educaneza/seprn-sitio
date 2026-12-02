@@ -236,6 +236,9 @@ function segProcesarRechazo_(hoja, fila, headers) {
     SpreadsheetApp.flush();
   } catch (err) {
     Logger.log('❌ Error notificando rechazo fila ' + fila + ': ' + err.message);
+    correoAnotarNoEnviado_(hoja, fila, /Sin correo personal/.test(err.message)
+      ? 'no tiene correo personal, así que no se le avisa; cambia Estado general a "' + SEG_ESTADO_RECHAZADA + '" a mano'
+      : 'vuelve a elegir el motivo de rechazo', 'rechazo', /Sin correo personal/.test(err.message) ? null : err);
   }
 }
 

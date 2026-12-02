@@ -543,6 +543,7 @@ function sopOnEditCierre(e) {
     const filaInicio = Math.max(e.range.getRow(), 2);
     const filaFin = e.range.getRow() + e.range.getNumRows() - 1;
 
+    const fallas = [];
     for (let fila = filaInicio; fila <= filaFin; fila++) {
       const estatus = String(hoja.getRange(fila, colEstatus).getValue()).trim();
       if (estatus !== 'Resuelto') continue;
@@ -570,16 +571,30 @@ function sopOnEditCierre(e) {
       const correo = datosFila[SOP['Correo']];
       const notas = datosFila[SOP['Notas de revisión']];
 
-      if (correo) {
-        sopNotificarCierreSolicitante(folio, escuela, cct, notas, correo);
+      // Sin correo no hay a quién avisar: "Sí". Con correo, solo si salió (docs/QA-NOTES.md #8/#40).
+      if (!correo || sopNotificarCierreSolicitante(folio, escuela, cct, notas, correo)) {
+        hoja.getRange(fila, colNotificacion).setValue('Sí');
+      } else {
+        fallas.push(folio + ' (cierre): para reenviarlo, borra la celda de Estatus y vuelve a elegir Resuelto');
       }
-      hoja.getRange(fila, colNotificacion).setValue('Sí');
     }
+    sopAvisarCorreoNoEnviado_(fallas);
   } catch (err) {
     // Silencioso: un fallo aquí no debe romper la edición del Sheet
   }
 }
 
+
+// ── Aviso emergente en la hoja cuando un correo que dispara una edición no salió
+// (2 dic 2026). Antes el único rastro era la columna "Notificación… enviada" vacía y un
+// error en Ejecuciones. Un solo aviso por edición con todos los folios; se queda hasta
+// que lo cierren (-1). Si no hay hoja abierta (activador por horario), no hace nada. ──
+function sopAvisarCorreoNoEnviado_(fallas) {
+  if (!fallas || !fallas.length) return;
+  try {
+    SpreadsheetApp.getActiveSpreadsheet().toast(fallas.join(' · '), 'OTDE · No salió el correo', -1);
+  } catch (err) {}
+}
 // ── Plantilla institucional compartida por los correos de este archivo —
 // mismo lenguaje visual (header, caja de resumen, firma, redes sociales)
 // que ya usa en producción Correos-institucionales (repo aparte), adoptado
@@ -716,8 +731,11 @@ function sopNotificarCierreSolicitante(folio, escuela, cct, notas, correo) {
       name: 'OTDE | Oficina de Tecnología para el Desarrollo Educativo',
       replyTo: 'otde.nezahualcoyotl@dee.edu.mx'
     });
+    return true;
   } catch (err) {
-    // Silencioso: el Sheet ya quedó actualizado aunque falle este aviso
+    // El Sheet ya quedó actualizado; false = quien llama no marca "Sí" y el aviso queda pendiente.
+    console.error('sopNotificarCierreSolicitante: ' + err.message);
+    return false;
   }
 }
 

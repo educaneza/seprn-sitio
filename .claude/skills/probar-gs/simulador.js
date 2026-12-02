@@ -64,7 +64,7 @@ function hoja(nombre, valores, opciones) {
 
 function crearEntorno(config) {
   config = config || {};
-  const escrituras = [], correos = [], fetches = [], alertas = [], telegram = [], triggers = [], logs = [];
+  const escrituras = [], correos = [], fetches = [], alertas = [], toasts = [], telegram = [], triggers = [], logs = [];
   const props = Object.assign({}, config.props || {});
   const hojas = {};
   Object.keys(config.hojas || {}).forEach(n => { hojas[n] = config.hojas[n]; });
@@ -129,7 +129,9 @@ function crearEntorno(config) {
     insertSheet: n => { hojas[n] = { nombre: n, filas: [] }; escrituras.push({ insertSheet: n }); return hojaObj(hojas[n]); },
     deleteSheet: s => { delete hojas[s.getName()]; },
     getId: () => 'ID_SIMULADO', getUrl: () => 'https://docs.google.com/spreadsheets/d/ID_SIMULADO/edit',
-    getName: () => 'Libro simulado', toast: () => {}
+    getName: () => 'Libro simulado',
+    // Spreadsheet.toast(mensaje, título, segundos): se guarda para revisarlo en la prueba.
+    toast: (mensaje, titulo, segundos) => { toasts.push({ mensaje: String(mensaje), titulo: titulo, segundos: segundos }); }
   };
 
   const respuestaFetch = (url, opciones) => {
@@ -192,7 +194,7 @@ function crearEntorno(config) {
   vm.createContext(ctx);
 
   return {
-    ctx, hojas, props, escrituras, correos, fetches, alertas, telegram, logs,
+    ctx, hojas, props, escrituras, correos, fetches, alertas, toasts, telegram, logs,
     // Carga .gs en orden (los de un mismo proyecto comparten globales, como en Apps Script).
     cargar: (...archivos) => archivos.forEach(a => vm.runInContext(fs.readFileSync(path.resolve(a), 'utf8'), ctx, { filename: a })),
     correr: codigo => vm.runInContext(codigo, ctx),

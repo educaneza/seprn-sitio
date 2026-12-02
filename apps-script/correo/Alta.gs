@@ -215,6 +215,7 @@ function altaRevisarEdicion(e) {
       SpreadsheetApp.flush();
     } catch (err) {
       Logger.log('❌ Error enviando credenciales fila ' + f + ': ' + err.message);
+      correoAnotarNoEnviado_(hoja, f, 'vuelve a escribir la contraseña asignada', '', err);
     }
   }
 }
