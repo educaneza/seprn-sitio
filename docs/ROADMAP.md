@@ -992,8 +992,8 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     real un `.docx` generado (solo se revisó con `python-docx` y unzip); (c) decidir si se enlaza
     desde `asesorias.html` (tipo "Excel básico") o desde una tarjeta de `oficina-virtual.html`
     (hoy no, por decisión de Jorge); (d) la lista de detalles que Jorge quiere pulir (20 oct
-    2026); (e) materiales de la asesoría "Excel básico" en `docs/insumos/Asesoría-Excel-2627/`
-    (local): revisar en PowerPoint las 3 `*-SEPRN.pptx` y en Word la carta descriptiva, y
+    2026); (e) materiales de la asesoría "Excel básico" en `~/Proyectos/trabajo/Asesorias-OTDE/Excel-basico/`
+    (fuera del repo desde el 2 dic 2026; ver su `LEEME.md`): revisar en PowerPoint las 3 `*-SEPRN.pptx` y en Word la carta descriptiva, y
     reemplazar las imágenes con texto en inglés (portada de BUSCARV, paso 1 de Combinar). Ver
     `docs/ARCHITECTURE.md §30`.
 33. **Mejoras de operación del 14 oct 2026 — desplegadas (15 oct 2026), pruebas pospuestas.**

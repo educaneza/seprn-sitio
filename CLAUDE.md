@@ -167,6 +167,10 @@ Tabla completa, con el historial de cada página, en `docs/SISTEMAS.md`.
 | `estrategias-nacionales.html` | Selección mensual de escuelas por estrategia (Programas Educativos). Se llega desde `academica.html` |
 | `agenda-prototipo.html` | Agenda SEPRN: **prototipo sin backend** (datos de ejemplo) del tablero tipo aeropuerto para Planeación. `noindex`, liga directa. ROADMAP ítem 37 |
 
+**Materiales de asesorías y talleres** (presentaciones, cartas descriptivas, asistencia): fuera
+del repo, en `~/Proyectos/trabajo/Asesorias-OTDE/<asesoría>/` (BM-Chuka, Excel-basico,
+Crea-tu-app; regla y estructura en su `LEEME.md`, 2 dic 2026). Aquí solo va lo que se publica.
+
 **Herramientas OTDE autónomas (`excel-facil.html`, `crea-tu-app.html`):** llevan encabezado,
 hero midnight y pie del sitio **copiados dentro de cada archivo** (CSS con prefijo `inst-`), no
 ligan `styles.css`, para funcionar solas y sin internet. Enlaces de encabezado/pie con URL
