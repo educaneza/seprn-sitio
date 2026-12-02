@@ -374,8 +374,8 @@ function aseAgendaVisitas_(tokenRecibido, desde, hasta) {
   const v = function (r, h) { return idx[h] === undefined ? '' : r[idx[h]]; };
   const items = [];
   datos.slice(1).forEach(function (r) {
-    const programada = v(r, 'Fecha programada de visita');
-    if (!v(r, 'Folio') || !(programada instanceof Date)) return;
+    const programada = aseFechaProgramadaComoDate_(v(r, 'Fecha programada de visita'));
+    if (!v(r, 'Folio') || !programada) return;
     if (String(v(r, 'Estatus')).trim() === 'Rechazado') return;
     const fecha = Utilities.formatDate(programada, 'America/Mexico_City', 'yyyy-MM-dd');
     if (fecha < desde || fecha > hasta) return;
@@ -387,6 +387,36 @@ function aseAgendaVisitas_(tokenRecibido, desde, hasta) {
     });
   });
   return aseTextResponse(JSON.stringify({ status: 'ok', tramite: 'Asesorías', items: items }));
+}
+
+// ── Fecha de la hoja como Date (2 dic 2026, ROADMAP 45) ──
+// Copia de manFechaProgramadaComoDate_() de mantenimiento.gs: en Mantenimiento la
+// fecha programada escrita como texto ("24 DE NOV 2026") hizo que agendaVisitas
+// no viera ninguna visita (docs/QA-NOTES.md #64). Aquí una fecha en texto sacaba
+// la asesoría del resumen de Oficios, de la Bitácora y del cierre con tickets.
+// Acepta Date, texto "día mes año" en español (mes abreviado o completo, con o
+// sin "de") y dd/mm/aaaa. Devuelve null si no se entiende. Mediodía para que el
+// cambio de zona horaria no la mueva de día. Se usa también para "Fecha de
+// realización". Constantes dentro de la función (CLAUDE.md: ReferenceError).
+function aseFechaProgramadaComoDate_(valor) {
+  if (valor instanceof Date) return isNaN(valor.getTime()) ? null : valor;
+  const meses = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, set: 8, oct: 9, nov: 10, dic: 11 };
+  const texto = String(valor || '').toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  if (!texto) return null;
+  let d, m, a;
+  let p = texto.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})$/);
+  if (p) {
+    d = +p[1]; m = +p[2] - 1; a = +p[3];
+  } else {
+    p = texto.match(/^(\d{1,2})\s*(?:de\s+)?([a-z]+)\.?\s*(?:de\s+|del\s+)?(\d{2,4})$/);
+    if (!p || !(p[2].slice(0, 3) in meses)) return null;
+    d = +p[1]; m = meses[p[2].slice(0, 3)]; a = +p[3];
+  }
+  if (a < 100) a += 2000;
+  const fecha = new Date(a, m, d, 12, 0, 0);
+  if (fecha.getFullYear() !== a || fecha.getMonth() !== m || fecha.getDate() !== d) return null;
+  return fecha;
 }
 
 // ── Lista de solicitudes abiertas para el Panel OTDE (?action=pendientes) ──
@@ -447,14 +477,14 @@ function aseListarResueltasMes_(tokenRecibido, mes) {
   const items = [];
   aseFilasCanonicas_(hoja).forEach(function (r) {
     if (!txt(r[ASE['Folio']]) || txt(r[ASE['Estatus']]) !== 'Resuelto') return;
-    const realizada = r[ASE['Fecha de realización']];
-    const programada = r[ASE['Fecha programada de visita']];
-    const fecha = realizada instanceof Date ? realizada : (programada instanceof Date ? programada : null);
+    const realizada = aseFechaProgramadaComoDate_(r[ASE['Fecha de realización']]);
+    const programada = aseFechaProgramadaComoDate_(r[ASE['Fecha programada de visita']]);
+    const fecha = realizada || programada;
     if (!fecha || Utilities.formatDate(fecha, tz, 'yyyy-MM') !== mes) return;
     items.push({
       folio: txt(r[ASE['Folio']]).toUpperCase(),
       fecha: Utilities.formatDate(fecha, tz, 'yyyy-MM-dd'),
-      fechaFuente: realizada instanceof Date ? 'realizacion' : 'programada',
+      fechaFuente: realizada ? 'realizacion' : 'programada',
       tipoAsesoria: txt(r[ASE['Tipo de Asesoría']]),
       cct: txt(r[ASE['CCT']]),
       sector: txt(r[ASE['Sector']]),
@@ -698,6 +728,11 @@ function aseConfigurarValidacionYSemaforo_() {
   const solicitudes = aseObtenerHojaSolicitudes();
   if (!solicitudes) return;
   const col = function (nombre) { return aseCol_(solicitudes, nombre); };
+  // Con aviso, sin bloquear: doble clic abre el calendario. El texto que ya
+  // hubiera lo entiende aseFechaProgramadaComoDate_() (ROADMAP 45).
+  solicitudes.getRange(2, col('Fecha programada de visita'), 1000, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(true)
+      .setHelpText('Fecha de la asesoría: doble clic para elegirla en el calendario (o escríbela como 24/11/2026).').build());
   solicitudes.getRange(2, col('Fecha de realización'), 1000, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(true)
       .setHelpText('Día en que se dio la asesoría. Llénala al marcar Resuelto.').build());
@@ -1090,8 +1125,8 @@ function aseOnEditCierre(e) {
       const yaNotificado = String(hoja.getRange(fila, colNotificacion).getValue()).trim();
       if (yaNotificado === 'Sí') continue;
 
-      aseNotificarCierre(aseFilaCanonica_(hoja, fila));
-      hoja.getRange(fila, colNotificacion).setValue('Sí');
+      // Solo si el correo salió: vacío = el aviso quedó pendiente (docs/QA-NOTES.md #8/#40).
+      if (aseNotificarCierre(aseFilaCanonica_(hoja, fila))) hoja.getRange(fila, colNotificacion).setValue('Sí');
     }
   } catch (err) {
     // Silencioso: un fallo aquí no debe romper la edición del Sheet
@@ -1115,7 +1150,8 @@ function aseNotificarCierre(fila) {
     const notas = fila[ASE['Notas de revisión']];
     const tipoSolicitante = String(fila[ASE['Tipo de solicitante']] || '').trim();
 
-    if (!correo) return;
+    // Sin correo no hay a quién avisar: cuenta como atendido (nada que reintentar).
+    if (!correo) return true;
 
     const contactos = aseFiltrarContactosPorTipo(
       aseBuscarContactosZonaSector(sector, zona), tipoSolicitante);
@@ -1146,8 +1182,11 @@ function aseNotificarCierre(fila) {
     };
     if (cc) opciones.cc = cc;
     aseEnviarCorreo_(opciones);
+    return true;
   } catch (err) {
-    // Silencioso: el Sheet ya quedó actualizado aunque falle este aviso
+    // El Sheet ya quedó actualizado; false = quien llama no marca "Sí" y el aviso queda pendiente.
+    console.error('aseNotificarCierre: ' + err.message);
+    return false;
   }
 }
 
@@ -1417,14 +1456,19 @@ function aseCerrarConTickets_() {
   const candidatas = [];
   filas.forEach(function (r, i) {
     const estatus = String(r[ASE['Estatus']] || '').trim();
-    const programada = r[ASE['Fecha programada de visita']];
+    const programada = aseFechaProgramadaComoDate_(r[ASE['Fecha programada de visita']]);
     if (String(r[ASE['Tipo de Asesoría']] || '').trim() !== ASE_TIPO_CON_TICKET) return;
-    if (estatus === 'Resuelto' || estatus === 'Rechazado' || !(programada instanceof Date)) return;
+    if (estatus === 'Resuelto' || estatus === 'Rechazado' || !programada) return;
     const dia = Utilities.formatDate(programada, zona, 'yyyy-MM-dd');
     if (dia > hoy) return;
-    candidatas.push({ fila: i + 2, r: r, dia: dia, cct: String(r[ASE['CCT']] || '').trim().toUpperCase() });
+    candidatas.push({ fila: i + 2, r: r, programada: programada, dia: dia, cct: String(r[ASE['CCT']] || '').trim().toUpperCase() });
   });
   if (!candidatas.length) return [];
+
+  // Dos folios abiertos del mismo CCT y día: los tickets no dicen de cuál es cada
+  // uno (se cerrarían los dos con todos). Se dejan para Nancy (ROADMAP 45).
+  const porClave = {};
+  candidatas.forEach(function (c) { porClave[c.cct + '|' + c.dia] = (porClave[c.cct + '|' + c.dia] || 0) + 1; });
 
   const desde = candidatas.reduce(function (m, c) { return c.dia < m ? c.dia : m; }, hoy);
   const resp = UrlFetchApp.fetch(url + '?action=ticketsPorCct&token=' + encodeURIComponent(token) +
@@ -1435,35 +1479,55 @@ function aseCerrarConTickets_() {
   datos.items.forEach(function (x) { conteo[x.cct + '|' + x.sesion] = x.tickets; });
 
   const cerradas = [];
+  const sinCerrar = [];
   candidatas.forEach(function (c) {
     const tickets = conteo[c.cct + '|' + c.dia];
     if (!tickets) return;
+    if (porClave[c.cct + '|' + c.dia] > 1) {
+      sinCerrar.push({ folio: c.r[ASE['Folio']], escuela: c.r[ASE['Escuela']], cct: c.cct, dia: c.dia, tickets: tickets });
+      return;
+    }
     const col = function (n) { return aseCol_(hoja, n); };
-    if (!c.r[ASE['Fecha de realización']]) hoja.getRange(c.fila, col('Fecha de realización')).setValue(c.r[ASE['Fecha programada de visita']]);
+    // La fecha ya entendida (Date), no el texto crudo: "Fecha de realización" pide fecha.
+    if (!c.r[ASE['Fecha de realización']]) hoja.getRange(c.fila, col('Fecha de realización')).setValue(c.programada);
     if (c.r[ASE['Asistentes']] === '' || c.r[ASE['Asistentes']] === null) hoja.getRange(c.fila, col('Asistentes')).setValue(tickets);
     hoja.getRange(c.fila, col('Estatus')).setValue('Resuelto');
+    let avisoOk = true;
     if (String(c.r[ASE['Notificación de cierre enviada']] || '').trim() !== 'Sí') {
-      aseNotificarCierre(aseFilaCanonica_(hoja, c.fila));
-      hoja.getRange(c.fila, col('Notificación de cierre enviada')).setValue('Sí');
+      avisoOk = aseNotificarCierre(aseFilaCanonica_(hoja, c.fila));
+      // Solo si el correo salió (docs/QA-NOTES.md #8/#40): vacío = aviso pendiente.
+      if (avisoOk) hoja.getRange(c.fila, col('Notificación de cierre enviada')).setValue('Sí');
     }
-    cerradas.push({ folio: c.r[ASE['Folio']], escuela: c.r[ASE['Escuela']], cct: c.cct, dia: c.dia, tickets: tickets });
+    cerradas.push({ folio: c.r[ASE['Folio']], escuela: c.r[ASE['Escuela']], cct: c.cct, dia: c.dia, tickets: tickets, avisoOk: avisoOk });
   });
-  if (cerradas.length) aseAvisarCierresConTickets_(cerradas);
+  if (cerradas.length || sinCerrar.length) aseAvisarCierresConTickets_(cerradas, sinCerrar);
+  cerradas.sinCerrar = sinCerrar;
   return cerradas;
 }
 
 // Telegram a Nancy (mismo bot y chat que las solicitudes nuevas).
-function aseAvisarCierresConTickets_(cerradas) {
+function aseAvisarCierresConTickets_(cerradas, sinCerrar) {
   try {
     const props = PropertiesService.getScriptProperties();
     const token = props.getProperty('TELEGRAM_BOT_TOKEN');
     const chatId = props.getProperty('TELEGRAM_CHAT_ID');
     if (!token || !chatId) return;
-    const texto = '✅ *Asesorías cerradas con los tickets de salida*\n' +
-      cerradas.map(function (c) {
-        return c.folio + ' — ' + aseEscapeMarkdown_(c.escuela || c.cct) + ' (' + c.dia + '): ' + c.tickets + ' ticket(s)';
-      }).join('\n') +
-      '\nRevisa *Asistentes* con la lista de asistencia: no todos llenan el ticket.';
+    const linea = function (c) {
+      return c.folio + ' — ' + aseEscapeMarkdown_(c.escuela || c.cct) + ' (' + c.dia + '): ' + c.tickets + ' ticket(s)';
+    };
+    let texto = '';
+    if (cerradas.length) {
+      texto += '✅ *Asesorías cerradas con los tickets de salida*\n' +
+        cerradas.map(function (c) {
+          return linea(c) + (c.avisoOk === false ? ' — el correo de cierre no salió: vuelve a elegir Resuelto en Estatus para reenviarlo' : '');
+        }).join('\n') +
+        '\nRevisa *Asistentes* con la lista de asistencia: no todos llenan el ticket.';
+    }
+    if (sinCerrar && sinCerrar.length) {
+      texto += (texto ? '\n\n' : '') + '⚠️ *Sin cerrar: dos o más folios del mismo CCT y día*\n' +
+        sinCerrar.map(linea).join('\n') +
+        '\nLos tickets no dicen de cuál folio son: ciérralos a mano.';
+    }
     UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
       method: 'post', payload: { chat_id: chatId, text: texto, parse_mode: 'Markdown' }, muteHttpExceptions: true
     });
@@ -1480,10 +1544,17 @@ function aseCerrarConTicketsMenu() {
   const ui = SpreadsheetApp.getUi();
   try {
     const cerradas = aseCerrarConTickets_();
-    ui.alert(cerradas.length
-      ? 'Cerradas ' + cerradas.length + ':\n\n' + cerradas.map(function (c) { return c.folio + ' — ' + c.tickets + ' ticket(s)'; }).join('\n') +
-        '\n\nRevisa Asistentes con la lista de asistencia.'
-      : 'No hay asesorías de Banco de Materiales y Chuka con fecha ya pasada y tickets de salida por cerrar.');
+    const sinCerrar = cerradas.sinCerrar || [];
+    let msg = cerradas.length
+      ? 'Cerradas ' + cerradas.length + ':\n\n' + cerradas.map(function (c) {
+          return c.folio + ' — ' + c.tickets + ' ticket(s)' + (c.avisoOk === false ? ' (el correo de cierre no salió: vuelve a elegir Resuelto en Estatus para reenviarlo)' : '');
+        }).join('\n') + '\n\nRevisa Asistentes con la lista de asistencia.'
+      : 'No hay asesorías de Banco de Materiales y Chuka con fecha ya pasada y tickets de salida por cerrar.';
+    if (sinCerrar.length) {
+      msg += '\n\nSin cerrar (dos o más folios del mismo CCT y día, ciérralos a mano):\n' +
+        sinCerrar.map(function (c) { return c.folio + ' — ' + c.cct + ' ' + c.dia; }).join('\n');
+    }
+    ui.alert(msg);
   } catch (err) {
     ui.alert('No se pudo revisar: ' + err.message);
   }

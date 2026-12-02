@@ -1182,8 +1182,11 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     `Registro_Instalaciones` cuántos equipos hay con Windows 7/8 de 32 bits (desde la v4.2 la
     columna "Datos del equipo" lo dice) para ver si vale la pena.
 
-45. **Asesorías: aceptar la fecha programada escrita como texto** (abierto 27 nov 2026, revisor de
-    Apps Script). `aseAgendaVisitas_()` y `aseCerrarConTickets_()` exigen que `Fecha programada de
+45. ~~**Asesorías: aceptar la fecha programada escrita como texto**~~ — **desplegado el 2 dic 2026**
+    (Asesorías v24, `aseFechaProgramadaComoDate_()`, también en `asesoriasMes`; los dos riesgos
+    menores de abajo también quedaron resueltos; prueba `ejemplos/fechas-asesorias-2dic.js`).
+    Falta que Jorge corra "Aplicar validación y semáforo" en la hoja. Historia: (abierto 27 nov
+    2026, revisor de Apps Script). `aseAgendaVisitas_()` y `aseCerrarConTickets_()` exigen que `Fecha programada de
     visita` sea `Date`, y la columna no tiene `requireDate`. Hoy Nancy captura fechas reales, pero
     una escrita como texto haría que la asesoría no se cierre con los tickets y desaparezca del
     resumen de Oficios y de la revisión de la Bitácora (lo que pasó en Mantenimiento,
@@ -1217,6 +1220,12 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     certificado de firma de código a nombre de la institución o el servicio de firma en la nube de
     Microsoft (confirmar si acepta organizaciones de México). Mientras no haya firma: no cambiar el
     `.exe` sin necesidad, porque cada cambio reinicia la reputación.
+
+48. **Asesorías: el aviso de fecha programada marca "Sí" aunque el correo falle** (abierto 2 dic
+    2026, revisor de Apps Script). `aseOnEditProgramacion` pone `Notificación de fecha programada
+    enviada` = Sí después de `aseNotificarFechaProgramada()`, que se traga el error. Mismo defecto
+    de `docs/QA-NOTES.md #8` que v24 corrigió en el cierre: que la función regrese `true`/`false`
+    como `aseNotificarCierre()` y solo marcar si salió. Revisar si Mantenimiento tiene lo mismo.
 
 Los 3 backends de Correo/Mantenimiento/Asesorías ya se desplegaron (6 ago 2026) — ver
 `docs/BITACORA.md` para el detalle. Ver `CLAUDE.md` §"Pendientes vigentes" para lo que sigue

@@ -3541,8 +3541,16 @@ la evidencia que ya llega sola.
   para corregirlo con la lista.
 - **Escribir el Estatus desde el script no dispara `onEdit`.** Por eso cada cierre automático
   manda su propio correo y pone `Notificación de cierre enviada` = Sí; así, si después alguien
-  edita la fila, el `onEdit` no repite el aviso.
+  edita la fila, el `onEdit` no repite el aviso. En Asesorías el "Sí" solo se pone si el correo
+  salió (`aseNotificarCierre()` regresa `true`/`false`); si no, el Telegram pide volver a elegir
+  Resuelto para reenviarlo.
+- **La fecha programada puede venir como texto** (`docs/QA-NOTES.md #64`): los dos backends la
+  leen con `manFechaProgramadaComoDate_()` / `aseFechaProgramadaComoDate_()`, nunca solo con
+  `instanceof Date`.
+- **Asesorías: dos folios abiertos del mismo CCT y día no se cierran solos**: los tickets no
+  dicen de cuál son; se listan para que Nancy los cierre a mano.
 - **Contrato entre proyectos**: Asesorías es cliente de Ticket como ya lo era de Mantenimiento
   (`aseVerificarMantenimiento_()`): `UrlFetchApp` + `PANEL_TOKEN` compartido, sin servicios
   nuevos. Un `PANEL_TOKEN` nuevo (ROADMAP 36) también va en el proyecto del Ticket.
-- Prueba en Node: `.claude/skills/probar-gs/ejemplos/cierres-27nov.js`.
+- Prueba en Node: `.claude/skills/probar-gs/ejemplos/cierres-27nov.js` y
+  `fechas-asesorias-2dic.js`.

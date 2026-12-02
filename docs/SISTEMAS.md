@@ -465,7 +465,18 @@ diseño libre para niños, solo el sello de crédito al pie.
     Hoy Nancy captura fechas reales, pero si una se escribe como texto la asesoría no se cierra
     y desaparece del resumen de Oficios y de la revisión (la trampa de `docs/QA-NOTES.md #64`).
     Arreglo propuesto: el mismo intérprete y validación que Mantenimiento. También: dos folios
-    del mismo CCT y día se cerrarían los dos con todos los tickets.
+    del mismo CCT y día se cerrarían los dos con todos los tickets. **Resuelto en v24.**
+- **Versión 24 (2 dic 2026) — fechas en texto y avisos (ROADMAP 45)**:
+  `aseFechaProgramadaComoDate_()` (copia de la de Mantenimiento: Date, "24 DE NOV 2026",
+  "5 de diciembre de 2026", dd/mm/aa) en `aseAgendaVisitas_()`, `aseListarResueltasMes_()`
+  (también `Fecha de realización`) y `aseCerrarConTickets_()`; el cierre escribe la fecha ya
+  convertida. `requireDate` con aviso en `Fecha programada de visita`
+  (`aseConfigurarValidacionYSemaforo_()`; se aplica al correr el menú "Aplicar validación y
+  semáforo"). `aseNotificarCierre()` regresa `true`/`false`: el cierre manual y el automático
+  solo ponen "Sí" si el correo salió. Dos folios abiertos del mismo CCT y día no se cierran con
+  tickets: Telegram y cuadro del menú los listan para Nancy (se repite cada noche hasta que los
+  cierre). Publicado con `desplegar.sh`, idéntico al repo; `curl` GET responde. Sin prueba en vivo
+  con una fecha en texto. Pendiente aparte: ROADMAP 48.
 
 ### `apps-script/formacion-docente.gs`
 **Desplegado en producción desde jul 2026** (Spreadsheet real `Formacion_Docente_2026_2027`, URL real ya pegada en `APPS_SCRIPT_URL` de `formacion-docente.html`; la extinta `jornada-verano-2026.html` compartió este mismo backend hasta su eliminación el 13 jul 2026).

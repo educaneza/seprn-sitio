@@ -424,7 +424,8 @@ ya resueltos al final de `docs/SISTEMAS.md`. Lo genuinamente abierto:
 - **Cierres automáticos de Mantenimiento y Asesorías** (publicados el 27 nov 2026, sin verlos aún
   en vivo; `docs/ARCHITECTURE.md §39`): Jorge pega el `PANEL_TOKEN` en el proyecto del Ticket,
   instala el cierre diario de Asesorías y corre "Cerrar las que ya tienen reporte de visita" en
-  Mantenimiento. Mismo arreglo de fechas en texto para Asesorías: ROADMAP 45.
+  Mantenimiento. Asesorías v24 (2 dic) ya entiende fechas en texto: Jorge corre "Aplicar
+  validación y semáforo" en su hoja. Aviso de fecha programada sin control de envío: ROADMAP 48.
 - **`PANEL_TOKEN` débil** (4 caracteres, fácil de adivinar): cambiarlo en todos los proyectos a la vez (ya incluye el del Ticket). ROADMAP ítem 36.
 - **Formación Docente — calendario**: iPhone y computadora confirmados; falta Android y Outlook.
   Compartir la liga `?calendario=ACF-2627-001`. Los correos casi no salen en cursos grandes por

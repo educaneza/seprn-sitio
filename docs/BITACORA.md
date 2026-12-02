@@ -16,6 +16,22 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-12-02 (cont.) · Asesorías v24: fecha programada en texto, "Sí" solo si sale el correo y duplicados sin cerrar (ROADMAP 45)
+
+| | |
+|---|---|
+| **Fecha** | 2026-12-02 |
+| **Sesión** | `/open`: `gh` ya en `educaneza`, `main` = `origin/main` (`9d3feb0`), 649 MB, Pages del cierre anterior en curso. Jorge eligió el "Siguiente": ROADMAP 45, antes de instalar mañana el cierre diario de Asesorías. |
+| **Fecha en texto** | `aseFechaProgramadaComoDate_()` (copia de `manFechaProgramadaComoDate_()`) en `aseAgendaVisitas_()`, `aseListarResueltasMes_()` (también para `Fecha de realización`) y `aseCerrarConTickets_()`. El ROADMAP citaba dos lugares; `asesoriasMes` era el tercero (la Bitácora tampoco veía la asesoría). `requireDate` con aviso en `Fecha programada de visita` dentro de `aseConfigurarValidacionYSemaforo_()`. El cierre escribe en `Fecha de realización` la fecha ya convertida, no el texto. |
+| **Riesgos menores del revisor (27 nov)** | `aseNotificarCierre()` regresa `true`/`false`; `aseOnEditCierre` y el cierre con tickets solo ponen "Sí" si el correo salió (QA #8/#40). Dos folios abiertos del mismo CCT y día ya no se cierran: se avisan a Nancy (Telegram y cuadro del menú) para cerrarlos a mano. Si el correo falla, el aviso dice "vuelve a elegir Resuelto en Estatus para reenviarlo". |
+| **Verificación** | `/probar-gs`: `.claude/skills/probar-gs/ejemplos/fechas-asesorias-2dic.js` (nuevo, 17 comprobaciones) y `cierres-27nov.js` (18), todo en verde. Agente `revisor-apps-script`: nada grave, sin servicios nuevos. `desplegar.sh asesorias --publicar` → **v24**, código idéntico al repo; `curl` GET `?action=consulta` (folio ficticio) → `no_encontrado` y `agendaVisitas` con token falso → `no_autorizado`. Sin prueba en vivo con una fecha en texto. |
+| **Pendiente** | **Jorge, hoy:** correr el menú "Aplicar validación y semáforo" en Asesorías (sin eso la columna no pide fecha) y confirmar en Archivo → Configuración que la hoja está en español de México (en inglés de EE. UU., "03/12/2026" sería 12 de marzo). **3 dic:** `tktSetup()`, activadores y `PANEL_TOKEN` del Ticket antes de los correos del día 7; instalar el cierre diario de Asesorías (ya con v24) y correr "Cerrar las que ya tienen reporte de visita" en Mantenimiento. **4 dic:** apagar v3 del instalador y mover a `_archivo/`. **Antes del 11 dic:** Nancy (15DPR0854V), Alejandro (15DPR1898Z), repetir la revisión del periodo. Siguen los del 30 nov: Marcos, profe del instalador, WDSI (ROADMAP 47), MAN-0037. El aviso de duplicados se repite cada noche hasta que Nancy los cierre (aceptado como recordatorio). |
+| **Siguiente** | ROADMAP 48 (aviso de fecha programada marca "Sí" aunque el correo falle), chico; o retomar Oficios 2E (ROADMAP 27). |
+| **Documentación actualizada** | Este checkpoint, `docs/ROADMAP.md` (45 hecho, 48 nuevo), `docs/SISTEMAS.md` (Asesorías v24), `docs/ARCHITECTURE.md §39`, `docs/TABLERO-SALUD.md` (Asesorías), `CLAUDE.md` (pendiente de cierres automáticos). |
+| **Commits** | El de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-12-02 · Rotación: prueba en vivo de la Oficina Virtual con los 8 prefijos
 
 | | |
