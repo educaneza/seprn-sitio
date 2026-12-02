@@ -812,6 +812,11 @@ diseño libre para niños, solo el sello de crédito al pie.
   se precarga al reasignar. El `.gs` no la exige (página vieja en caché) y al reasignar sin el dato
   conserva el que había. Guía `docs/manual-oficios.html` actualizada; la captura 03 de Tomar
   número queda más desfasada
+- **2E · Buscar en todos los números (2 dic 2026, v17):** acción `buscarNumeros` de `doPost`
+  (con clave, antes del candado, solo lee; `ofBuscarNumeros_()`), hasta 50 resultados de toda la
+  hoja `Numeros`, y campo "Buscar en todos los números" en Tomar número de `oficios.html`. Probado
+  en Node y en Chromium con la red interceptada; publicado (commit `3a5034a`). Sin probar con la
+  clave real. Decisión del mismo día: no se escanea el rezago ni el PDF es obligatorio.
 
 ### `apps-script/visitas-jefes.gs` (nuevo, ago 2026)
 - **No es un backend de OTDE** — lo usan jefes de toda la Subdirección (~20 jefes de área +

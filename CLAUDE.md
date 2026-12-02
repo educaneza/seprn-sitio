@@ -400,13 +400,15 @@ ya resueltos al final de `docs/SISTEMAS.md`. Lo genuinamente abierto:
 - **Mejoras de operación del 14 oct 2026**: desplegadas (15 oct), sin prueba en vivo a propósito
   (Jorge espera feedback de usuarios). Mientras, revisar "Ejecuciones" de cada proyecto. No habrá
   `Historico_v8.5`. `docs/ROADMAP.md` ítem 33.
-- **Operación interna OTDE**: Fase 1 (bitácora + reporte mensual) y Fase 2 pasos 2A, 2B, 2C y 2D
-  en producción (`oficios.html`, arrancado oficialmente el 12 oct 2026; 2C el 19 oct). Falta:
+- **Operación interna OTDE**: Fase 1 (bitácora + reporte mensual) y Fase 2 completa (2A-2E)
+  en producción (`oficios.html`, arrancado oficialmente el 12 oct 2026; 2C el 19 oct; 2E, buscar
+  en todos los números, el 2 dic). Los oficios de papel **no se escanean** (decisión de Jorge,
+  2 dic 2026). Falta:
   que Jorge pruebe un oficio de salida real, importar
   el primer caso real de Asesorías resueltas (Nancy llena *Fecha de realización* y *Asistentes*),
   llenar `NP_planeacion` en cada curso nuevo **antes** de la primera importación (sin él sale
-  como no planeado, y llenarlo después no corrige la fila: `docs/QA-NOTES.md #59`), y
-  siguiente paso (2E). `docs/PLAN-OPERACION-INTERNA.md` y ROADMAP ítem 27.
+  como no planeado, y llenarlo después no corrige la fila: `docs/QA-NOTES.md #59`).
+  `docs/PLAN-OPERACION-INTERNA.md` y ROADMAP ítem 27.
 - **Agenda SEPRN** (sustituir el calendario de Outlook de Planeación): prototipo publicado en
   `agenda-prototipo.html` el 21 oct 2026; falta que Planeación valide campos, catálogos, quién
   captura y fecha de corte antes de construir la versión real. `docs/ROADMAP.md` ítem 37.

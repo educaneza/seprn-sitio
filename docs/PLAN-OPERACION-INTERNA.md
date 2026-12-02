@@ -124,6 +124,9 @@ Así lo que ya queda registrado no se vuelve a capturar.
     resumen diario por Telegram a Jorge y Nancy, 3 días antes, 1 día antes y el mismo día, con el
     texto de WhatsApp listo (`docs/ARCHITECTURE.md §31`). Sin correo a directores.*
   - **2E · Archivo digital:** carpetas en Drive por ciclo y mes, búsqueda por remitente, asunto o folio.
+    *En producción el 2 dic 2026: las carpetas por mes y la búsqueda de recibidos ya existían; se
+    agregó la búsqueda en todos los números tomados. Sin escaneo del rezago ni PDF obligatorio
+    (decisión de Jorge: el archivo oficial es el papel con su folio de Oficialía).*
 - **Insumos para el 2A:** el Excel de control, 1-2 oficios reales (uno que baja y uno que sube), un oficio de salida con membrete y el formato del consecutivo, y la verificación de Power Automate.
 - **2A en producción (8 oct 2026):** `apps-script/oficios.gs` + `oficios.html` (guía
   `docs/manual-oficios.html`). Respuestas de Jorge a las 5 preguntas: (1) dónde vive la lista:

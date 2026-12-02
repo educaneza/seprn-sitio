@@ -3180,6 +3180,15 @@ contiguos, `sin_lote`, reintentos, cancelados, vínculo, importación) + importa
 simulados (recorrido completo, usuario sin bitácora, bitácora con otra clave) + las 13 anteriores
 adaptadas; 0 errores de consola y 0 peticiones externas.
 
+**2E · Archivo y búsqueda (2 dic 2026):** los archivos viven por mes en tres carpetas de Drive
+(`OF_CARPETA_PDF`, `OF_CARPETA_COMISIONES`, `OF_CARPETA_OFICIOS_SALIDA`, subcarpeta `yyyy-MM`); no
+se reorganizan por ciclo (romperían las ligas guardadas en la hoja). La pestaña Oficios busca en
+la página (últimos `OF_MAX_OFICIOS_PAGINA`); "Tomar número" busca en el servidor sobre toda la
+hoja con `doPost` `{accion: 'buscarNumeros', q}` (`ofBuscarNumeros_()`, todas las palabras sin
+acentos ni mayúsculas, incluido el mes en español; máximo `OF_MAX_RESULTADOS_BUSQUEDA`), porque
+la página solo recibe los últimos `OF_MAX_NUMEROS_PAGINA`. Va antes del `LockService` (solo lee) y
+reutiliza `ofNumeroParaPagina_()`, que no incluye el RFC.
+
 ## 32. Mejoras de operación: SIGEE, preparación de visita, atención administrativa y verificación cruzada (oct 2026)
 
 Seis ideas de Jorge salidas de la operación diaria, resueltas con patrones que ya existían

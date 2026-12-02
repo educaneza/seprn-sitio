@@ -859,7 +859,7 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     folio MAN/ASE en Vínculo (13 ya resueltos → Atendido; los demás se cierran a mano con "ya
     llega sola", porque `ofSincronizarOV_()` solo cierra los que entraron por la conexión).
     Duplicados `OF-0048`/`0068` y `OF-0079`/`0081` cerrados. "N.P. planeación" de `Config`
-    revisado con Jorge (nuevo tipo para el N.P. 2). Queda: escanear los PDF.
+    revisado con Jorge (nuevo tipo para el N.P. 2). ~~Queda: escanear los PDF.~~ Descartado el 2 dic: no se escanea el rezago de oficios de papel ni el PDF es obligatorio (decisión de Jorge, 2 dic 2026: el archivo oficial es el papel con su folio de Oficialía; el PDF se adjunta al registrar cuando el oficio ya llega en digital).
     **Simplificación en producción (13-14 oct 2026):** origen "Interno" sin folio, baja/sube
     deducido, chips Por atender / Falta folio / Todos y un "Siguiente paso" con un solo botón por
     oficio (`docs/ARCHITECTURE.md §31`). Jorge lo probó en vivo. Reevaluar con el equipo tras unos
@@ -884,7 +884,11 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     Docente (`?action=agendaCursos`); "Fecha límite" se quitó (`docs/ARCHITECTURE.md §31`).
     Configurado y probado por Jorge. Falta: confirmar la primera corrida automática (21 oct, 7-8 am,
     en "Ejecuciones"), que Nancy confirme que le llega y la primera actividad presencial real.
-    **Siguiente:** 2E (archivo digital). Sigue sin verificar si la licencia M365 de `@dee.edu.mx`
+    **2E en producción (2 dic 2026, `oficios.gs` v17):** el archivo por mes en Drive y la búsqueda
+    de oficios recibidos ya existían; se agregó "Buscar en todos los números" en Tomar número
+    (acción `buscarNumeros`, `docs/ARCHITECTURE.md §31`). Además, no se escanea el rezago de oficios de papel ni el PDF es obligatorio (decisión de Jorge, 2 dic 2026: el archivo oficial es el papel con su folio de Oficialía; el PDF se adjunta al registrar cuando el oficio ya llega en digital). Falta que Jorge lo
+    pruebe con la clave real y confirmar que nadie exige archivo digital de los recibidos.
+    Sigue sin verificar si la licencia M365 de `@dee.edu.mx`
     incluye Power Automate.
 
 28. **Formación Docente — calendario y cuota "a quien alcance": verificación en uso real**

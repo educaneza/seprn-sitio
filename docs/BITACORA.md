@@ -16,6 +16,23 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-12-02 (cont. 3) · Oficios 2E: buscar en todos los números tomados; sin escaneo de PDF
+
+| | |
+|---|---|
+| **Fecha** | 2026-12-02 |
+| **Sesión** | Siguió a la anterior (cont. 2): Jorge eligió Oficios 2E (ROADMAP 27). |
+| **Revisión del 2E** | El plan decía "carpetas en Drive por ciclo y mes, búsqueda por remitente, asunto o folio". Ya existía casi todo: PDF recibidos en "Oficios OTDE/<yyyy-MM>", Word de comisión y de salida en sus carpetas por mes, y la pestaña Oficios ya busca por folio, remitente, asunto, tipo, número de salida y ciclo (sobre los últimos 400). Se descartó mover archivos a carpetas por ciclo (romperían ligas guardadas). Faltaba buscar en "Tomar número": la página solo traía los últimos 40 y mostraba 15. |
+| **Decisión: PDF** | Jorge preguntó si se puede omitir escanear. Sí: el PDF no alimenta el reporte ni los recordatorios; el registro oficial es el papel con su folio de Oficialía. Decisión de Jorge: no escanear el rezago, PDF no obligatorio, sin botón "Agregar PDF" por ahora (solo el buscador). Queda abierta una sola pregunta: si alguna norma, auditoría o Planeación exige archivo digital de los recibidos. |
+| **Buscador** | `oficios.gs` v17: acción `buscarNumeros` en `doPost` (con clave, antes del candado, solo lee): `ofBuscarNumeros_()` + `ofNormalizar_()` buscan todas las palabras, sin acentos ni mayúsculas, en número, asunto, destino, elabora, tipo, persona, lugar, CCT, vínculo, para qué, estatus, fechas y el mes en español ("noviembre 2026"); hasta `OF_MAX_RESULTADOS_BUSQUEDA` (50), del más reciente. `oficios.html`: campo "Buscar en todos los números" en Tomar número (desde 2 caracteres, 450 ms de espera, descarta respuestas viejas), misma tarjeta con sus botones (`pintarListaNumeros()`); al cancelar desde la búsqueda también se marca en la lista local (riesgo del revisor). El RFC no sale ni se puede buscar. |
+| **Verificación** | Simulador de `/probar-gs` (9 comprobaciones, en el scratchpad) y Chromium con la red interceptada a 390 px (15 tarjetas sin búsqueda, 1 con "alejandro", 50 de 60 con tope, sin resultados, regreso a la lista; 0 errores, sin desborde). `revisor-apps-script`: un riesgo menor, corregido. `desplegar.sh oficios --publicar` → v17 idéntica al repo; `curl` POST con clave falsa → `no_autorizado`. Commit `3a5034a`, Pages `success`, página en vivo con el campo. Sin prueba con la clave real ni medición de tiempo con la hoja real. |
+| **Pendiente** | **Jorge:** probar el buscador con la clave real (Cmd+Shift+R si no aparece) y ver en "Ejecuciones" cuánto tarda; preguntar si alguien exige archivo digital de los oficios recibidos. Siguen los del checkpoint (cont. 2): probar el aviso emergente con Nancy; hoy "Aplicar validación y semáforo" en Asesorías; **3 dic** Ticket (`tktSetup()`, activadores, `PANEL_TOKEN`), cierre diario de Asesorías y "Cerrar las que ya tienen reporte de visita"; **4 dic** v3 del instalador; **antes del 11 dic** Nancy, Alejandro y la revisión del periodo. |
+| **Siguiente** | Con la Fase 2 de Oficios cerrada: rotación (Soporte o Excel fácil, los de prueba en vivo más vieja) o retomar la Agenda SEPRN si Planeación respondió (ROADMAP 37). |
+| **Documentación actualizada** | Este checkpoint, `docs/ROADMAP.md` (27), `docs/PLAN-OPERACION-INTERNA.md` (2E), `docs/SISTEMAS.md` (Oficios), `docs/ARCHITECTURE.md §31`, `docs/TABLERO-SALUD.md` (Oficios), `CLAUDE.md` (pendiente de Operación interna). |
+| **Commits** | `3a5034a` (buscador) y el de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-12-02 (cont. 2) · Avisos que no salieron: "Sí" solo si sale el correo (ROADMAP 48) y aviso emergente en la hoja en 4 servicios
 
 | | |
