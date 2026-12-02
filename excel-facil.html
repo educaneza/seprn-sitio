@@ -926,7 +926,35 @@ function hojaATexto(ws) {
     var f = filas[i];
     for (var j = 0; j < f.length; j++) if (typeof f[j] !== 'string') f[j] = f[j] == null ? '' : String(f[j]);
   }
+  /* La librería escribe en inglés los meses y días de las fechas con formato largo
+     ("3 de January de 2026"). Se traducen solo en celdas numéricas (fechas), nunca en texto. */
+  Object.keys(ws).forEach(function (dir) {
+    if (dir.charAt(0) === '!') return;
+    var celda = ws[dir];
+    if (!celda || (celda.t !== 'n' && celda.t !== 'd')) return;
+    var pos = XLSX.utils.decode_cell(dir), fila = filas[pos.r - rango.s.r], c = pos.c - rango.s.c;
+    if (fila && typeof fila[c] === 'string' && /[A-Za-z]/.test(fila[c])) fila[c] = fechaEnEspanol(fila[c]);
+  });
   return { filas: filas, fila0: rango.s.r, col0: rango.s.c };
+}
+var MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+var FECHA_INGLES_A_ES = (function () {
+  var m = {}, en = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var abrEs = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  /* Abreviatura primero: «May» es abreviatura y nombre completo, y debe quedar «mayo». */
+  en.forEach(function (n, i) { m[n.slice(0, 3)] = abrEs[i]; m[n] = MESES_ES[i]; });
+  var dEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var dEs = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  var dAbr = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+  dEn.forEach(function (n, i) { m[n] = dEs[i]; m[n.slice(0, 3)] = dAbr[i]; });
+  return m;
+})();
+function fechaEnEspanol(t) {
+  return t.replace(/[A-Za-z]+/g, function (p) {
+    var k = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(), es = FECHA_INGLES_A_ES[k];
+    if (!es) return p;
+    return p === p.toUpperCase() && p.length > 1 ? es.toUpperCase() : es;
+  });
 }
 function filaVacia(f) { for (var j = 0; j < f.length; j++) if (String(f[j]).trim() !== '') return false; return true; }
 function detectarEncabezado(filas) {
@@ -1646,6 +1674,36 @@ function iniciarValidar() {
    ========================================================================= */
 var MIME_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 function normCampo(s) { return quitarAcentos(String(s).toLowerCase()).replace(/[_\s]+/g, ' ').replace(/[^a-z0-9ñ ]/g, '').trim(); }
+/* Cómo se escribe cada dato en el documento (lo elige el usuario por campo). */
+var FORMATOS_CAMPO = [['', 'Como está en Excel'], ['may', 'MAYÚSCULAS'], ['prop', 'Nombre Propio'], ['fecha', 'Fecha con letra (15 de diciembre de 2026)']];
+var PARTICULAS = { de: 1, del: 1, la: 1, las: 1, los: 1, y: 1, e: 1, el: 1, en: 1, a: 1, al: 1, por: 1, para: 1, con: 1 };
+var ROMANOS = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii|xiv|xv|xvi|xvii|xviii|xix|xx|xxi|xxii|xxiii|xxiv|xxv)$/;
+function nombrePropio(v) {
+  var i = 0;
+  return String(v).toLocaleLowerCase('es-MX').replace(/[^\s\-]+/g, function (p) {
+    var primera = i++ === 0;
+    if (ROMANOS.test(p) || /\d/.test(p)) return p.toLocaleUpperCase('es-MX'); /* Sector VII, 15DPR0854V */
+    if (!primera && PARTICULAS[p]) return p;
+    return p.charAt(0).toLocaleUpperCase('es-MX') + p.slice(1);
+  });
+}
+function fechaConLetra(v) {
+  var t = String(v).trim(), d, m, a, r;
+  if ((r = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})$/.exec(t))) { d = +r[1]; m = +r[2]; a = +r[3]; }
+  else if ((r = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) { a = +r[1]; m = +r[2]; d = +r[3]; }
+  else return v; /* ya viene con letra, o no es una fecha: se deja igual */
+  if (a < 100) a += a < 50 ? 2000 : 1900;
+  var f = new Date(a, m - 1, d);
+  if (f.getFullYear() !== a || f.getMonth() !== m - 1 || f.getDate() !== d) return v; /* fecha imposible */
+  return d + ' de ' + MESES_ES[m - 1] + ' de ' + a;
+}
+function aplicarFormato(v, formato) {
+  if (!v) return v;
+  if (formato === 'may') return String(v).toLocaleUpperCase('es-MX');
+  if (formato === 'prop') return nombrePropio(v);
+  if (formato === 'fecha') return fechaConLetra(v);
+  return v;
+}
 function xmlATexto(x) { return x.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
 function parrafosDeXml(xml) {
   var res = [], re = /<w:p[ >][\s\S]*?<\/w:p>|<w:p\/>/g, m;
@@ -1713,7 +1771,7 @@ function iniciarCombinar() {
   var paso = indicadorPasos(raiz, ['Cargar Excel', 'Hoja y títulos', 'Cargar plantilla Word', 'Generar documentos']);
   paso(1);
   var pPl = $('[data-plantilla]', raiz), pMapa = $('[data-mapa]', raiz), pSal = $('[data-salida]', raiz);
-  var tabla = null, plantilla = null, nombrePlantilla = '', campos = [], mapa = {}, enEncabezado = false;
+  var tabla = null, plantilla = null, nombrePlantilla = '', campos = [], mapa = {}, formatos = {}, enEncabezado = false;
   crearCargador($('[data-carga]', raiz), {
     id: 'cmb', titulo: 'Paso 1: carga tu Excel con los datos', alPaso: paso,
     alReiniciar: function () { pPl.innerHTML = ''; pMapa.innerHTML = ''; pSal.innerHTML = ''; paso(1); },
@@ -1727,15 +1785,30 @@ function iniciarCombinar() {
       '<div class="zona-carga" data-zona><p class="grande">Arrastra aquí tu plantilla .docx</p>' +
       '<button type="button" class="btn btn-primario" data-elegir>' + ICO.subir + ' Elegir plantilla</button>' +
       '<input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden data-input aria-label="Elegir plantilla de Word">' +
-      '<p>¿No tienes una? <button type="button" class="btn btn-texto btn-chico" data-ejemplo>Descarga una plantilla de ejemplo</button></p></div><div data-msj aria-live="polite"></div></div>';
+      '<p>¿No tienes una? <button type="button" class="btn btn-texto btn-chico" data-ejemplo>Descarga una plantilla hecha con tus columnas</button></p></div><div data-msj aria-live="polite"></div>' +
+      camposParaCopiar() + '</div>';
     var zona = $('[data-zona]', pPl), input = $('[data-input]', pPl);
     $('[data-elegir]', pPl).addEventListener('click', function () { input.click(); });
-    $('[data-ejemplo]', pPl).addEventListener('click', descargarPlantillaEjemplo);
+    $('[data-ejemplo]', pPl).addEventListener('click', function () { descargarPlantillaEjemplo(columnasUsables()); });
     input.addEventListener('change', function () { if (input.files[0]) cargarPlantilla(input.files[0]); input.value = ''; });
     ['dragenter', 'dragover'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('arrastrando'); }); });
     ['dragleave', 'drop'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.remove('arrastrando'); }); });
     zona.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) cargarPlantilla(f); });
     pPl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* Columnas que se pueden usar como campo: las que tienen título real y sin llaves. */
+  function columnasUsables() {
+    return tabla.encabezados.filter(function (e) { return !/[{}]/.test(e) && !/^Columna [A-Z]+$/.test(e); });
+  }
+  function camposParaCopiar() {
+    var cols = columnasUsables();
+    if (!cols.length) return '';
+    return '<details open style="margin-top:14px"><summary>Tus campos, listos para pegar en Word</summary>' +
+      '<p>Haz clic en un campo para copiarlo y pégalo en tu documento de Word donde va ese dato (Ctrl + V). Las llaves { } tienen que quedar.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">' + cols.map(function (e) {
+        return '<button type="button" class="btn btn-sec btn-chico" data-copiar-texto="{' + esc(e) + '}">' + ICO.copiar + ' {' + esc(e) + '}</button>';
+      }).join('') + '</div></details>';
   }
 
   async function cargarPlantilla(archivo) {
@@ -1763,11 +1836,15 @@ function iniciarCombinar() {
     tabla.encabezados.forEach(function (e, j) { porNorm[normCampo(e)] = j; });
     mapa = {};
     campos.forEach(function (c) { var j = porNorm[normCampo(c)]; mapa[c] = j == null ? -1 : j; });
-    var h = '<div class="panel"><h2>Campos de tu plantilla y columnas de tu Excel</h2><p>Revisa que cada campo esté unido a la columna correcta. Si alguno no coincide, elige la columna a mano.</p>' +
-      '<div class="tabla-envoltura"><table><thead><tr><th scope="col">Campo en Word</th><th scope="col">Columna de Excel</th><th scope="col">Estado</th></tr></thead><tbody>';
+    formatos = {};
+    campos.forEach(function (c) { if (/fecha/.test(normCampo(c))) formatos[c] = 'fecha'; }); /* en oficios la fecha va con letra */
+    var h = '<div class="panel"><h2>Campos de tu plantilla y columnas de tu Excel</h2><p>Revisa que cada campo esté unido a la columna correcta. Si alguno no coincide, elige la columna a mano. En «Cómo se escribe» puedes poner un dato en MAYÚSCULAS, en Nombre Propio o una fecha con letra, sin cambiar tu Excel.</p>' +
+      '<div class="tabla-envoltura"><table><thead><tr><th scope="col">Campo en Word</th><th scope="col">Columna de Excel</th><th scope="col">Cómo se escribe</th><th scope="col">Estado</th></tr></thead><tbody>';
     campos.forEach(function (c, i) {
       h += '<tr><td><code>{' + esc(c) + '}</code></td><td><label class="sr" for="map-' + i + '">Columna para ' + esc(c) + '</label><select id="map-' + i + '" data-campo="' + i + '"><option value="-1">— Sin columna (quedará en blanco) —</option>' +
         tabla.encabezados.map(function (e, j) { return '<option value="' + j + '"' + (mapa[c] === j ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') +
+        '</select></td><td><label class="sr" for="fmt-' + i + '">Cómo se escribe ' + esc(c) + '</label><select id="fmt-' + i + '" data-formato="' + i + '">' +
+        FORMATOS_CAMPO.map(function (o) { return '<option value="' + o[0] + '"' + ((formatos[c] || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
         '</select></td><td data-estado="' + i + '"></td></tr>';
     });
     h += '</tbody></table></div>';
@@ -1778,6 +1855,9 @@ function iniciarCombinar() {
     pMapa.innerHTML = h;
     $$('select[data-campo]', pMapa).forEach(function (s) {
       s.addEventListener('change', function () { mapa[campos[Number(s.getAttribute('data-campo'))]] = Number(s.value); estados(); previa(); });
+    });
+    $$('select[data-formato]', pMapa).forEach(function (s) {
+      s.addEventListener('change', function () { formatos[campos[Number(s.getAttribute('data-formato'))]] = s.value; previa(); });
     });
     estados(); previa(); pintarSalida();
     pMapa.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1790,8 +1870,10 @@ function iniciarCombinar() {
   function datosDe(i, marcar) {
     var d = {};
     campos.forEach(function (c) {
-      var v = mapa[c] >= 0 ? String(tabla.filas[i][mapa[c]]) : '';
-      d[c] = marcar ? '\u0002' + v + '\u0003' : v;
+      var v = mapa[c] >= 0 ? aplicarFormato(String(tabla.filas[i][mapa[c]]), formatos[c]) : '';
+      /* Marcas de la vista previa: caracteres de uso privado (válidos en XML). \u0002/\u0003
+         son caracteres de control y docxtemplater los rechaza como "XML corrupt characters". */
+      d[c] = marcar ? '\uE000' + v + '\uE001' : v;
     });
     return d;
   }
@@ -1801,7 +1883,7 @@ function iniciarCombinar() {
       var doc = nuevoDoc(plantilla); doc.render(datosDe(0, true));
       var parr = parrafosDeXml(doc.getZip().file('word/document.xml').asText());
       cont.innerHTML = '<div class="vista-previa-doc" tabindex="0" role="region" aria-label="Vista previa del primer documento">' + parr.map(function (p) {
-        return '<p>' + esc(p).replace(/\n/g, '<br>').replace(/\u0002/g, '<mark class="marcado">').replace(/\u0003/g, '</mark>') + '</p>';
+        return '<p>' + esc(p).replace(/\n/g, '<br>').replace(/\uE000/g, '<mark class="marcado">').replace(/\uE001/g, '</mark>') + '</p>';
       }).join('') + '</div>';
     } catch (e) { cont.innerHTML = errorHumano(traducirErrorPlantilla(e)); }
   }
@@ -1863,11 +1945,20 @@ function iniciarCombinar() {
 }
 
 /* Plantilla .docx de ejemplo, armada en memoria con el XML mínimo de Word. */
-function descargarPlantillaEjemplo() {
+/* Con `columnas` (las del Excel del usuario) arma la plantilla con sus campos; si son las del
+   archivo de práctica, entrega el oficio de ejemplo de siempre (lo usa la carta descriptiva). */
+function descargarPlantillaEjemplo(columnas) {
   var P = function (t, extra) { return '<w:p>' + (extra || '') + '<w:r><w:t xml:space="preserve">' + t + '</w:t></w:r></w:p>'; };
   var der = '<w:pPr><w:jc w:val="right"/></w:pPr>', cen = '<w:pPr><w:jc w:val="center"/></w:pPr>';
   var neg = function (t) { return '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">' + t + '</w:t></w:r></w:p>'; };
-  var cuerpo = P('Nezahualcóyotl, Estado de México', der) + P('ASUNTO: Invitación (documento de ejemplo)', der) + P('') +
+  var cols = columnas || [], norm = cols.map(normCampo);
+  var esPractica = !cols.length || ['nombre completo', 'funcion', 'escuela', 'cct', 'zona', 'sector', 'rfc', 'correo'].every(function (c) { return norm.indexOf(c) >= 0; });
+  var cuerpo = esPractica ? null : P('Nezahualcóyotl, Estado de México, a ____ de ____________ de ______', der) + P('ASUNTO: ________________', der) + P('') +
+    P('Esta plantilla se armó con las columnas de tu Excel. Escribe aquí tu texto, borra los datos que no necesites y deja entre llaves { } los que deben venir de tu Excel. Puedes mover cada campo a donde quieras, pero sin cambiar lo que está dentro de las llaves.') + P('') +
+    cols.slice(0, 40).map(function (c) {
+      return '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">' + esc(c) + ': </w:t></w:r><w:r><w:t xml:space="preserve">{' + esc(c) + '}</w:t></w:r></w:p>';
+    }).join('') + P('') + P('A T E N T A M E N T E', cen) + P('') + P('Nombre y firma', cen);
+  if (!cuerpo) cuerpo = P('Nezahualcóyotl, Estado de México', der) + P('ASUNTO: Invitación (documento de ejemplo)', der) + P('') +
     neg('{nombre_completo}') + P('{funcion}') + P('{escuela}, CCT {cct}') + P('Zona {zona}, Sector {sector}') + P('P R E S E N T E') + P('') +
     P('Por medio del presente le invitamos a la sesión de trabajo de su zona escolar. Este es un documento de ejemplo: cambia este texto por el tuyo y deja entre llaves los datos que deben venir de tu Excel.') +
     P('Le recordamos que sus datos registrados son: RFC {rfc}, correo {correo}.') + P('') +
@@ -1878,7 +1969,7 @@ function descargarPlantillaEjemplo() {
   zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
   zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
   zip.file('word/document.xml', doc);
-  descargarBlob(zip.generate({ type: 'blob', mimeType: MIME_DOCX, compression: 'DEFLATE' }), 'plantilla_de_ejemplo.docx');
+  descargarBlob(zip.generate({ type: 'blob', mimeType: MIME_DOCX, compression: 'DEFLATE' }), esPractica ? 'plantilla_de_ejemplo.docx' : 'plantilla_con_mis_columnas.docx');
 }
 
 /* =========================================================================
@@ -1908,7 +1999,7 @@ function datosPractica() {
     var c3 = cons[i % cons.length] + cons[(i * 3) % cons.length] + cons[(i * 7) % cons.length];
     var curp = ini + aa + mm + dd + sexo + 'MC' + c3 + '0' + (i % 10);
     var rfc = ini + aa + mm + dd + 'X' + cons[i % cons.length] + (i % 10);
-    filas.push([String(i + 1), nom + ' ' + ap1 + ' ' + ap2, rfc, curp, esc_[0], esc_[1], esc_[2], esc_[3], esc_[4], funciones[i % funciones.length], quitarAcentos(nom.toLowerCase()) + '.' + ap1.toLowerCase() + (i + 1) + '@ejemplo.test']);
+    filas.push([String(i + 1), nom + ' ' + ap1 + ' ' + ap2, rfc, curp, esc_[0], esc_[1], esc_[2], esc_[3], esc_[4], funciones[i % funciones.length], quitarAcentos(nom.toLowerCase()) + '.' + quitarAcentos(ap1.toLowerCase()) + (i + 1) + '@ejemplo.test']);
   }
   /* Errores intencionales para practicar */
   filas[3][3] = filas[3][3].toLowerCase();                 // CURP en minúsculas
