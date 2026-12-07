@@ -16,6 +16,21 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-12-07 (cont.) · Idea de Correo: altas de quien ya tiene cuenta e Incidencia mal elegida (ROADMAP 51)
+
+| | |
+|---|---|
+| **Fecha** | 2026-12-07 |
+| **Sesión** | Jorge dejó dos ideas para no olvidarlas: muchos docentes que ya tienen cuenta piden Alta (SIGEE la rechaza) y muchos llenan Incidencia cuando es Cambio de contraseña; pensaba quitar Incidencia. Sin código ni despliegue: solo se anotó la propuesta. |
+| **Lo que se acordó anotar** | (A) Buscador por RFC contra el padrón: Jorge aclaró que **sí hay padrón** (las cuentas nacieron en la Subdirección y SIGEE exporta a Excel; solo faltan los que llegaron de otra región). La página muestra el correo parcial; para que el docente no tenga que escribir un correo que solo vio a medias, el backend llena el correo completo desde el padrón en Cambio/Reset/CYR. (B) Motivo de rechazo "Ya tiene cuenta" en `SEG_MOTIVOS`. (C) Incidencia no se quita: se acota a cuentas recién entregadas, con folio. La causa probable de la confusión es su descripción en `correo.html:590`. |
+| **Verificación** | Rutas y nombres citados en el ítem confirmados con grep (`SEG_MOTIVOS`, `correo.html:303/393/496/590`, texto del concentrado en `ConcentradoMensual.gs`). |
+| **Pendiente** | Preguntar a Marcos: (1) si SIGEE deja convertir una alta en cambio con los mismos datos; (2) qué incidencias de origen ve de verdad. Sigue todo lo del checkpoint anterior (antes del 11 dic: Mantenimiento con Alejandro, Nancy y la revisión del periodo). |
+| **Siguiente** | Sin cambio: Crea tu app (ROADMAP 35). ROADMAP 51 se construye después, según el orden del 2 dic. |
+| **Documentación actualizada** | `docs/ROADMAP.md` (51, commit `82ebf9f`), este checkpoint, `CLAUDE.md` (pendientes vigentes). |
+| **Commits** | `82ebf9f` y el de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-12-07 · Pendientes vencidos del 3 y 4 dic: v3 del instalador apagada y PANEL_TOKEN del Ticket
 
 | | |

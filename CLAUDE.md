@@ -462,5 +462,9 @@ ya resueltos al final de `docs/SISTEMAS.md`. Lo genuinamente abierto:
   del instalador el 7 dic), o antes si el disco se llena. Proponer qué borrar: lo seguro es todo
   (Correos-institucionales y manual-otde ya viven en el repo/GitHub; el resto son `.bak`, versiones
   `_v1` y una copia idéntica de las carpetas MSI de Office 2016). Nunca borrar sin su confirmación.
+- **Correo — altas de quien ya tiene cuenta e Incidencia mal elegida** (idea del 7 dic 2026, sin
+  construir): buscador por RFC contra el padrón exportado de SIGEE (correo parcial en la página,
+  completo solo en la hoja), motivo "Ya tiene cuenta" e Incidencia acotada con folio. Antes,
+  preguntar a Marcos lo que dice ROADMAP ítem 51.
 - **Recordatorio operativo**: "NP SIGEE" en Correo se llena a mano por Marcos; sin eso se pierde
   la trazabilidad.
