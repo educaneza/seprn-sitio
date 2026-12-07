@@ -472,8 +472,9 @@ diseño libre para niños, solo el sello de crédito al pie.
   Telegram a Nancy (`aseAvisarCierresConTickets_()`) para que corrija `Asistentes` con la lista:
   no todos llenan el ticket (26 nov: 11 tickets, 13 asistentes). Excel básico sigue a mano.
   Menú "Cerrar con tickets de salida ahora" e "Instalar cierre diario con tickets de salida"
-  (`aseCerrarConTicketsDiario`, 20:00). **Pendiente de Jorge**: el token en el proyecto del
-  Ticket e instalar el activador.
+  (`aseCerrarConTicketsDiario`, 20:00). Token del Ticket y activador configurados (el activador
+  ya corría el 6 dic sin errores, visto en "Activadores" el 7 dic). Primer cierre real esperado:
+  ASE-0001, 19 ene 2027.
   - **Riesgo abierto (revisor, 27 nov)**: `aseCerrarConTickets_()` y `aseAgendaVisitas_()`
     exigen que `Fecha programada de visita` sea `Date`, y esa columna no tiene `requireDate`.
     Hoy Nancy captura fechas reales, pero si una se escribe como texto la asesoría no se cierra
@@ -921,6 +922,10 @@ diseño libre para niños, solo el sello de crédito al pie.
   vacía), sin nombres ni correos, con `PANEL_TOKEN` (menú "Configurar token para Asesorías
   (PANEL_TOKEN)", `tktConfigurarTokenPanelMenu()`). Sin token configurado responde
   `no_autorizado`. Lo consume `aseCerrarConTickets_()`.
+- **Configurado en vivo (7 dic 2026)**: los correos del día 7 salieron el 4 dic a los 11 docentes
+  (`Correo día 7`); el ticket de prueba del 25 nov ya no está en `Tickets`. Jorge pegó el
+  `PANEL_TOKEN` desde el menú y `?action=ticketsPorCct` del 26 nov respondió `ok` con 11 tickets
+  de 15DPR0854V.
 
 ## `otde.html` — Oficina de Tecnología (OTDE)
 
@@ -944,7 +949,7 @@ instalador: si cambian sus ventanas, actualizar la guía.
   instalador vive fuera del repo (`~/Proyectos/trabajo/Instalador-Office-2019-OTDE/`, sin git; se
   compila en la VM). La v3 lee `Hoja 1` como CSV publicado en la web; la v4 pregunta a
   `validar_cct`. Las dos usan el mismo interruptor remoto, que solo lee `activo`: no sirve para
-  apagar una sin la otra. La v3 se apaga dejando de publicar el CSV (corte avisado para el 4 dic).
+  apagar una sin la otra. La v3 se apagó el **7 dic 2026** dejando de publicar el CSV (corte avisado para el 4 dic; `curl` al CSV responde 401). El `.bat` viejo de `Instalador_Office_2016/` leía el mismo CSV y también dejó de validar. `.exe` v3 y `Instalador_Office_2019/` en `~/Proyectos/trabajo/_archivo/instalador-office-v3/` (la v4 tiene sus propias copias de `setup_2019.exe` y los `.xml`).
 - **Windows de 32 bits (24 nov 2026):** la v4.1 pide 2019 de 64 bits (1603 en segundos) y su
   rama 2016 tampoco sirve: `setup_2016.exe`/`setup.dll` son de 64 bits (216), aunque el paquete
   es de 32. La **v4.2** (publicada el 24 nov, `EXITOSO` en `15FIZ0226B` en 14 min) manda

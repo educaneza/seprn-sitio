@@ -395,10 +395,10 @@ ya resueltos al final de `docs/SISTEMAS.md`. Lo genuinamente abierto:
   emergentes (`InputBox`/`MessageBox`) no se ven por SSH, y el hardware no es el de una escuela.
 - **Instalador de Office**: v4.2 publicada el 24 nov 2026 (mismo nombre de archivo en
   `descargas/`). Su backend es el Apps Script del Sheet del instalador, fuera de
-  `proyectos-clasp.json`: detalle en `docs/SISTEMAS.md` (Licencias Office). Falta apagar la v3 el
-  4 dic dejando de publicar el CSV de `Hoja 1`. ROADMAP 30. Ese mismo día, mover a
-  `~/Proyectos/trabajo/_archivo/` el `.exe` de la v3 (`Instalador_Office_2019_OTDE_Final.exe`) y
-  la carpeta `Instalador_Office_2019/` del proyecto del instalador (acordado con Jorge el 24 nov).
+  `proyectos-clasp.json`: detalle en `docs/SISTEMAS.md` (Licencias Office). La v3 se apagó el
+  7 dic 2026 (`Hoja 1` ya no se publica en la web; su `.exe` y `Instalador_Office_2019/` en
+  `~/Proyectos/trabajo/_archivo/instalador-office-v3/`). **No volver a publicar `Hoja 1`**: la v3 y
+  el `.bat` viejo de `Instalador_Office_2016/` volverían a instalar. ROADMAP 30.
   La rama 2016 no arranca en 32 bits (ROADMAP 44). **`REG_VERSION_MINIMA`** (menú OTDE Control
   del Sheet) se deja **vacía**: con una versión mayor a la publicada, la publicada deja de instalar.
   Las columnas CCT…Office de `Registro_Instalaciones` son espejo del archivo de CoEEE: no
@@ -438,11 +438,11 @@ ya resueltos al final de `docs/SISTEMAS.md`. Lo genuinamente abierto:
 - **Evidencias con membrete**: probadas en vivo el 24 nov 2026. Si la tabla de firmas se parte
   entre hojas, salto de página a mano en el Doc (arreglo de fondo: ROADMAP 43). El campo
   `Función` en los 4 trámites de Correo sigue abierto por si Planeación lo exige (ROADMAP 42).
-- **Cierres automáticos de Mantenimiento y Asesorías** (publicados el 27 nov 2026, sin verlos aún
-  en vivo; `docs/ARCHITECTURE.md §39`): Jorge pega el `PANEL_TOKEN` en el proyecto del Ticket,
-  instala el cierre diario de Asesorías y corre "Cerrar las que ya tienen reporte de visita" en
-  Mantenimiento. Asesorías v24 (2 dic) ya entiende fechas en texto: Jorge corre "Aplicar
-  validación y semáforo" en su hoja. Aviso emergente de correo que no salió (2 dic, 4 servicios):
+- **Cierres automáticos de Mantenimiento y Asesorías** (publicados el 27 nov 2026;
+  `docs/ARCHITECTURE.md §39`): configurados por completo al 7 dic 2026 (`PANEL_TOKEN` en el
+  Ticket, `?action=ticketsPorCct` probado; cierre diario de Asesorías corriendo; validación y
+  semáforo aplicados). Mantenimiento ya cerró solo MAN-0034 (3 dic). Falta ver el primer cierre
+  real de Asesorías con tickets: ASE-0001, 19 ene 2027. Aviso emergente de correo que no salió (2 dic, 4 servicios):
   falta confirmar que le aparece a quien edita y no solo a Jorge.
 - **`PANEL_TOKEN` débil** (4 caracteres, fácil de adivinar): cambiarlo en todos los proyectos a la vez (ya incluye el del Ticket). ROADMAP ítem 36.
 - **Formación Docente — calendario**: iPhone y computadora confirmados; falta Android y Outlook.
@@ -458,8 +458,8 @@ ya resueltos al final de `docs/SISTEMAS.md`. Lo genuinamente abierto:
   Galindo.
 - **Formación Docente — más cursos**: el catálogo se alimenta a mano en la hoja `Cursos`.
 - **Vaciar `~/Proyectos/trabajo/_archivo/`** (2.0 GB, armado el 24 nov 2026 al limpiar duplicados;
-  fuera del repo): recordárselo a Jorge **a partir del 5 ene 2027** (un mes después de mover ahí la v3
-  del instalador el 4 dic), o antes si el disco se llena. Proponer qué borrar: lo seguro es todo
+  fuera del repo): recordárselo a Jorge **a partir del 7 ene 2027** (un mes después de mover ahí la v3
+  del instalador el 7 dic), o antes si el disco se llena. Proponer qué borrar: lo seguro es todo
   (Correos-institucionales y manual-otde ya viven en el repo/GitHub; el resto son `.bak`, versiones
   `_v1` y una copia idéntica de las carpetas MSI de Office 2016). Nunca borrar sin su confirmación.
 - **Recordatorio operativo**: "NP SIGEE" en Correo se llena a mano por Marcos; sin eso se pierde

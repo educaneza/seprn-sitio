@@ -948,9 +948,8 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
 30. **Instalador de Office — retirar la v3 y lo que queda.** La v4 y la v4.1 se publicaron el
     24 nov 2026 (licencias por equipo, "Solicitar una licencia más" con Telegram; detalle en
     `docs/SISTEMAS.md`, Licencias Office, y `docs/BITACORA.md`). Falta:
-    - **4 dic 2026:** apagar la v3 dejando de publicar `Hoja 1` en la web (la v3 valida con ese
-      CSV; la v4 no lo usa). Avisado a sectores y enlaces el 24 nov. Verificar con `curl` que el
-      CSV ya no responde y que `validar_cct` sigue igual.
+    - ~~**4 dic 2026:** apagar la v3 dejando de publicar `Hoja 1` en la web~~ — **hecho el 7 dic
+      2026**: el CSV responde 401 con `curl`; archivos de la v3 en `_archivo/`.
     - Segunda vuelta de avisos: en espera de cómo reaccionan los sectores. Si se hace, por
       supervisiones de zona, no escuela por escuela (398 de 417 escuelas todavía pueden instalar).
     - Ideas sin fecha, todas solo de servidor (no hay que redistribuir el EXE):

@@ -16,6 +16,23 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-12-07 · Pendientes vencidos del 3 y 4 dic: v3 del instalador apagada y PANEL_TOKEN del Ticket
+
+| | |
+|---|---|
+| **Fecha** | 2026-12-07 |
+| **Sesión** | `/open`: `gh` en `educaneza`, `main` = `origin/main` (`5260be7`), Pages `success`, 649 MB, ninguno en Rojo. Jorge pidió revisar lo vencido (3 y 4 dic) antes de Crea tu app. Sin cambios de código: solo hojas, Apps Script y carpetas fuera del repo. |
+| **Revisión (solo lectura)** | Por la API de Sheets: Ticket, los 11 docentes de 15DPR0854V con `Correo día 7` = 4/12/2026 (un día después de lo previsto) y sin el ticket de prueba del 25 nov. Asesorías: validación y semáforo ya aplicados (textos de ayuda de v24), hoja en `es_MX`. Mantenimiento: MAN-0034 (reporte del 3 dic, sin segunda visita) quedó Resuelto con aviso de cierre en Sí el mismo día, primer cierre automático visto; todos los folios con reporte ya cerrados, así que "Cerrar las que ya tienen reporte de visita" no hizo falta. En "Activadores" de Asesorías, `aseCerrarConTicketsDiario` ya corría (6 dic 20:19, 0 % de error). |
+| **v3 del instalador** | Antes de apagarla se confirmó que la v4 no lee el CSV (valida con `validar_cct`) y que `Instalador_Office_v4/` tiene sus propias copias de `setup_2019.exe` y los `.xml`. Claude detuvo la publicación de `Hoja 1` en Chrome (Jorge aceptó la confirmación nativa); el CSV ahora responde 401. `.exe` v3 y `Instalador_Office_2019/` movidos a `~/Proyectos/trabajo/_archivo/instalador-office-v3/`. El `.bat` viejo de `Instalador_Office_2016/` leía el mismo CSV y también dejó de validar; la carpeta se quedó porque la v4 toma de ahí lo de Office 2016. |
+| **`PANEL_TOKEN` del Ticket** | Claude abrió el menú "OTDE Ticket → Configurar token para Asesorías" y Jorge pegó el token (Claude no escribe tokens). Jorge comprobó `?action=ticketsPorCct` del 26 nov: `ok`, 11 tickets de 15DPR0854V. |
+| **Verificación** | `curl` al CSV de la v3: 401. Prueba de `ticketsPorCct` hecha por Jorge con el token. El cierre de Asesorías con tickets no se ha visto de punta a punta: no hay ninguna de Banco de Materiales y Chuka abierta con fecha pasada (ASE-0001 es el 19 ene 2027). |
+| **Pendiente** | **Jorge, antes del 11 dic:** con Alejandro, validar MAN-0037 (23 nov) y MAN-0038 (30 nov), poner fecha a las 6 validadas (MAN-0029, 0031, 0032, 0033, 0035, 0036) y aclarar el reporte de MAN-0022/0021; Nancy (15DPR0854V) y la revisión del periodo en la Bitácora. Siguen del 2 dic: las `-revisado` de Excel en PowerPoint, la lista de detalles de Excel fácil, fórmulas del módulo 5 en Excel 2019, preguntas de SIIPEO a CoEEE, si el SETUP del kit instaló Office, buscador de Oficios con la clave real, aviso emergente con Nancy. Revisar que salgan los correos del día 21 del Ticket (hacia el 17-18 dic). |
+| **Siguiente** | Crea tu app (ROADMAP 35): lista de 10-15 PDA para que Jorge marque sí/no, después la carta descriptiva del taller en `Asesorias-OTDE/Crea-tu-app/`. |
+| **Documentación actualizada** | Este checkpoint, `docs/TABLERO-SALUD.md` (Mantenimiento, Asesorías, Instalador, Ticket), `docs/SISTEMAS.md` (Licencias Office, Ticket, Asesorías v23), `docs/ROADMAP.md` (30), `CLAUDE.md` (pendientes del instalador, de los cierres y de `_archivo/`, que pasa al 7 ene 2027). |
+| **Commits** | El de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-12-02 (cont. 4) · Orden de prioridades, carpeta Asesorias-OTDE y Excel fácil módulo 4 (vista previa rota en producción)
 
 | | |
