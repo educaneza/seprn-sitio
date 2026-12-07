@@ -1252,6 +1252,32 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     cómo sacar PDF (un solo documento → Word → Guardar como PDF). En celular la columna "Cómo se
     escribe" del módulo 4 queda fuera de vista (hay que deslizar la tabla). Antes de (a), escuchar
     en la asesoría qué tareas les quitan tiempo.
+51. **Correo: altas de quien ya tiene cuenta e incidencias que son cambio de contraseña** (idea
+    de Jorge, 7 dic 2026, sin construir). Dos problemas: (1) muchos docentes que ya tienen cuenta
+    (la olvidaron) piden Alta y SIGEE la rechaza; (2) muchos llenan Incidencia cuando es un
+    Cambio de contraseña. Jorge pensaba quitar Incidencia, pero hace falta una salida para las
+    credenciales que fallan de origen. Propuesta:
+    - **(A) Buscador "¿Ya tengo cuenta?" con el padrón.** Sí hay padrón: las cuentas se crearon en
+      la Subdirección y SIGEE las exporta a Excel (solo faltan quienes llegaron de otra región,
+      p. ej. de Ecatepec: pocos). El export va a una hoja privada (`Padron_Correo`: RFC, CURP,
+      correo, fecha) del Sheet de Correo, actualizada cada mes; **nunca en el repo**. Endpoint
+      `?action=buscarCuenta&rfc=` que regresa solo `{tiene, correoParcial}` (`jo***@dominio`),
+      nunca el correo completo ni contraseña. Primer paso de `correo.html`: RFC → si tiene cuenta,
+      ve el parcial y pasa a Cambio de contraseña / Eliminar autenticación; si no, a Alta con el
+      RFC ya escrito. **El docente no escribe su correo**: en Cambio/Reset/CYR, si el RFC está en
+      el padrón, el campo "Correo institucional (el que ya tienes)" (`correo.html:303`, `:393`,
+      `:496`) se oculta y el backend escribe el correo completo en la hoja para Marcos; si no está,
+      el campo vuelve a pedirse. Una Alta con RFC del padrón se marca "Ya tiene cuenta" para
+      Marcos, sin rechazarse sola (el padrón puede estar desfasado).
+    - **(B) Motivo de rechazo "Ya tiene cuenta"** en `SEG_MOTIVOS`
+      (`apps-script/correo/Seguimiento.gs`), con correo que liga a Cambio de contraseña; ajustar
+      el texto "Repetidas, de otro nivel…" de `ConcentradoMensual.gs`. Preguntar a Marcos si SIGEE
+      deja convertir la alta en cambio con los mismos datos, sin otro formulario.
+    - **(C) Incidencia: no quitarla, acotarla** a "la cuenta que te acabamos de entregar no
+      funciona": pide el folio `OTDE-ALT-`/`OTDE-CAM-`/`OTDE-CYR-` y el backend valida que esté
+      entregado; sin folio → Cambio de contraseña. Reescribir su descripción (`correo.html:590`,
+      hoy "¿Ya tienes cuenta pero el usuario o la contraseña que te dimos no funcionan?", que suena
+      a cambio de contraseña). Preguntar a Marcos qué incidencias de origen ve de verdad.
 
 Los 3 backends de Correo/Mantenimiento/Asesorías ya se desplegaron (6 ago 2026) — ver
 `docs/BITACORA.md` para el detalle. Ver `CLAUDE.md` §"Pendientes vigentes" para lo que sigue
