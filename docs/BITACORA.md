@@ -16,6 +16,21 @@ para qué otro documento tocar además de este. Al abrir sesión, el skill `/ope
 
 ---
 
+## CHECKPOINT — 2026-12-08 · Oficios v18: la descarga de comisiones fallaba por comillas y coma en el asunto
+
+| | |
+|---|---|
+| **Fecha** | 2026-12-08 |
+| **Sesión** | Jorge reportó que al generar la comisión Chrome mostraba "Esta página no funciona" (`ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_DISPOSITION`) en `drive.usercontent.google.com`. |
+| **Causa y arreglo** | El `.docx` sí se creó (comisiones 4906-4908); su nombre llevaba el asunto con comillas y coma (`Taller "Tejiendo Aprendizajes, ...`), y Chrome rechaza la descarga de Drive con un nombre así. `ofNombreSeguro_()` limpia el asunto en comisiones y en oficios de salida (estos tampoco quitaban la coma). `docs/QA-NOTES.md #66`. |
+| **Verificación** | Nombre del archivo confirmado por la API de Drive. `node --check` y prueba de la función en Node con el asunto real. `desplegar.sh oficios` publicó la v18 en la misma URL, código idéntico al repo. Sin prueba con una comisión nueva. |
+| **Pendiente** | Ver bajar bien la próxima comisión con comillas o coma en el asunto. La de hoy se abre desde Drive (su nombre viejo sigue igual). Sigue todo lo del checkpoint anterior (antes del 11 dic: Mantenimiento con Alejandro, Nancy y la revisión del periodo; preguntas a Marcos de ROADMAP 51). |
+| **Siguiente** | Sin cambio: Crea tu app (ROADMAP 35). |
+| **Documentación actualizada** | Este checkpoint, `docs/QA-NOTES.md` (#66), `docs/SISTEMAS.md` (oficios v18), `docs/TABLERO-SALUD.md` (fila Oficios). |
+| **Commits** | `6b214c0` y el de este cierre. |
+
+---
+
 ## CHECKPOINT — 2026-12-07 (cont.) · Idea de Correo: altas de quien ya tiene cuenta e Incidencia mal elegida (ROADMAP 51)
 
 | | |

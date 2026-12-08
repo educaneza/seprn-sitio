@@ -1709,3 +1709,23 @@ no reconoce ese error y cae en el mensaje genérico de "campo mal escrito", que 
 **Regla:** a docxtemplater solo se le pasa texto válido en XML (nada en `\u0000`-`\u001F` salvo
 tabulador y saltos). Un error genérico de "plantilla" puede venir de los datos: revisar la consola
 antes de culpar al `.docx`. Probar cada módulo con la vista previa, no solo la descarga final.
+
+## 66. Oficios: la comisión no se descargaba ("Esta página no funciona")
+
+**Síntoma (8 dic 2026):** al dar clic en la descarga de las comisiones 4906-4908, Chrome mostraba
+"drive.usercontent.google.com envió una respuesta no válida"
+(`ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_DISPOSITION`). El `.docx` sí estaba en Drive.
+
+**Causa raíz:** el nombre del archivo lleva el asunto, y este traía comillas y una coma
+(`Taller "Tejiendo Aprendizajes, Proyectos que...`). Drive pone el nombre en el encabezado
+`Content-Disposition` de la descarga y Chrome, al ver la coma, lo toma como dos encabezados
+distintos y rechaza la respuesta. Las comisiones no limpiaban el asunto; los oficios de salida
+quitaban `/\:*?"<>|` pero no la coma.
+
+**Fix (oficios v18, `6b214c0`):** `ofNombreSeguro_()` quita comillas (rectas y tipográficas),
+comas, punto y coma y los caracteres prohibidos en nombres de archivo, en los dos lugares.
+
+**Regla:** todo nombre de archivo que se arme con texto capturado por una persona y se baje con
+`drive.google.com/uc?export=download` pasa por una limpieza sin comillas ni comas. Archivo viejo
+con nombre así: abrirlo en Drive o renombrarlo.
+

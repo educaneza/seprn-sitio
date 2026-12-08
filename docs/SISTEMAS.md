@@ -818,6 +818,10 @@ diseño libre para niños, solo el sello de crédito al pie.
   hoja `Numeros`, y campo "Buscar en todos los números" en Tomar número de `oficios.html`. Probado
   en Node y en Chromium con la red interceptada; publicado (commit `3a5034a`). Sin probar con la
   clave real. Decisión del mismo día: no se escanea el rezago ni el PDF es obligatorio.
+- **Nombre del `.docx` sin comillas ni comas (8 dic 2026, v18):** la comisión 4906-4908 (asunto
+  `Taller "Tejiendo Aprendizajes, ...`) no se podía descargar en Chrome
+  (`ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_DISPOSITION`). `ofNombreSeguro_()` limpia el asunto en
+  comisiones y oficios de salida (`docs/QA-NOTES.md #66`). Commit `6b214c0`
 
 ### `apps-script/visitas-jefes.gs` (nuevo, ago 2026)
 - **No es un backend de OTDE** — lo usan jefes de toda la Subdirección (~20 jefes de área +
