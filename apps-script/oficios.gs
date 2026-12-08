@@ -1862,7 +1862,7 @@ function ofGenerarComision_(x) {
   const primero = elegidas[0].r;
   const ultimo = elegidas[elegidas.length - 1].r;
   const nombreArchivo = 'Comisión ' + primero[idx['Consecutivo']] +
-    (elegidas.length > 1 ? '-' + ultimo[idx['Consecutivo']] : '') + ' — ' + ofTxt_(primero[idx['Asunto']]).slice(0, 50) + '.docx';
+    (elegidas.length > 1 ? '-' + ultimo[idx['Consecutivo']] : '') + ' — ' + ofNombreSeguro_(primero[idx['Asunto']]) + '.docx';
   const zip = ofArmarDocx_(idPlantilla, paginas, nombreArchivo);
   const mes = Utilities.formatDate(primero[idx['Fecha de elaboración']] instanceof Date ? primero[idx['Fecha de elaboración']] : new Date(), OF_ZONA, 'yyyy-MM');
   const archivo = ofCarpetaPorMes_(OF_CARPETA_COMISIONES, mes).createFile(zip);
@@ -1872,6 +1872,13 @@ function ofGenerarComision_(x) {
   }
   return { status: 'ok', url: url, nombre: nombreArchivo, descarga: 'https://drive.google.com/uc?export=download&id=' + archivo.getId(),
     oficios: elegidas.length, km: correcciones };
+}
+
+// Parte del asunto que va en el nombre del .docx. Comillas y comas rompen la
+// descarga de Drive en Chrome (ERR_RESPONSE_HEADERS_MULTIPLE_CONTENT_DISPOSITION,
+// 8 dic 2026, comisión 4906-4908 con asunto Taller "Tejiendo Aprendizajes, ...").
+function ofNombreSeguro_(texto) {
+  return ofTxt_(texto).replace(/[\/\\:*?"'“”‘’<>|,;]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50).trim();
 }
 
 // Un .docx con una página por elemento de `paginas` ({campos, cuerpo}), a
@@ -1989,7 +1996,7 @@ function ofGenerarOficio_(x) {
     return { campos: Object.assign({}, comunes, { DESTINATARIO: p.destinatario.toUpperCase(), CARGO_DESTINATARIO: p.cargo.toUpperCase() }),
       cuerpo: p.cuerpo };
   });
-  const nombreArchivo = 'Oficio ' + comunes.NUMERO + ' — ' + asunto.replace(/[\/\\:*?"<>|]/g, '-').slice(0, 50) + '.docx';
+  const nombreArchivo = 'Oficio ' + comunes.NUMERO + ' — ' + ofNombreSeguro_(asunto) + '.docx';
   const archivo = ofCarpetaPorMes_(OF_CARPETA_OFICIOS_SALIDA, Utilities.formatDate(fechaOf, OF_ZONA, 'yyyy-MM'))
     .createFile(ofArmarDocx_(idPlantilla, docs, nombreArchivo));
   const url = archivo.getUrl();
