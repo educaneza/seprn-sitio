@@ -10,7 +10,7 @@ según qué cambió vive en su sección **"Ritual de cierre de sesión"**, es la
 puede evolucionar con el tiempo. Este skill describe el *proceso*, no duplica esa tabla como
 una copia congelada.
 
-Adaptado del patrón `/close` de otro proyecto (`aulia`), no copiado literal — los nombres de
+Adaptado del patrón `/close` de otro proyecto, no copiado literal — los nombres de
 archivo, la ruta de grep y el formato de commit de abajo son los reales de **este** repo.
 
 ## 1. Reconstruir qué cambió en esta sesión

@@ -1468,7 +1468,7 @@ la firma en tres renglones), así que primero se compara el texto de las dos ver
 "Documentos de Google detectó un error".
 
 **Causa raíz:** la liga no dice con qué cuenta abrirse. Con varias cuentas de Google en el
-navegador (OTDE, Aulia, personal), Google usa la principal; si esa no tiene acceso al Sheet,
+navegador (OTDE, personales), Google usa la principal; si esa no tiene acceso al Sheet,
 `/export` no dice "no tienes permiso": muestra esa página genérica.
 
 **Fix:** el PDF lo genera el propio script con `UrlFetchApp` y `ScriptApp.getOAuthToken()` y lo

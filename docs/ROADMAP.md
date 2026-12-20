@@ -763,7 +763,7 @@ movió — ver `docs/BITACORA.md` para el historial; esto es solo lo que sigue a
     que sí pide dominio). Confirmado activo en la Consola del administrador ("Tu servicio pagado
     comienza el 6 oct 2026"). Registrado como "Persona física" con el RFC de Jorge, no el de
     SEIEM — pagado con tarjeta personal, así que mezclar el RFC institucional habría sido
-    incorrecto sin autorización formal (mismo principio que descartó `aulia.mx` en el ítem 25).
+    incorrecto sin autorización formal (mismo principio que descartó el dominio personal en el ítem 25).
     **Hallazgo posterior (22 sep 2026, noche)**: la documentación oficial de cuotas de Apps
     Script dice: "Additional limits apply for trial accounts" — el límite de cuentas Workspace
     solo aplica cuando el dominio ya pagó USD $100 acumulados y pasaron 60 días desde entonces.
