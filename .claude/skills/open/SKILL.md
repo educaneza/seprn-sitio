@@ -11,14 +11,14 @@ Complemento de `/close` (`.claude/skills/close/SKILL.md`): `/close` deja escrito
 Las convenciones viven en `CLAUDE.md`, que es la fuente de verdad. Si este archivo y `CLAUDE.md`
 se contradicen, gana `CLAUDE.md`.
 
-Adaptado del patrón `/open` de otro proyecto (`barber-saas`), no copiado literal. Aquí no hay
+Aquí no hay
 Vercel, Supabase, `MASTER_PLAN.md` ni `CURRENT_CONTEXT.md`.
 
 ## 0. Sesiones vinculadas (antes de leer nada)
 
-Jorge trabaja también en otros proyectos (Aulia: cuenta `auliamx`; barber-saas:
-`albertobonillat-collab`) desde la misma Mac, así que la sesión global de `gh` puede haber quedado
-en otra cuenta. Se revisa cada punto y se reporta en una tabla al final. Si un comando falla por
+Jorge trabaja otros proyectos desde la misma Mac con otras cuentas (el mapa es privado, en
+`~/.claude/sesiones/CUENTAS.md`, fuera del repo; **nunca lo copies aquí: este repo es público**), así
+que la sesión global de `gh` puede haber quedado en otra cuenta. Se revisa cada punto y se reporta en una tabla al final. Si un comando falla por
 red o falta de login, se reporta y se sigue: esto no bloquea la apertura.
 
 1. **GitHub (`gh`)**: este repo usa la cuenta `educaneza` (CLAUDE.md, regla 5). El push va por SSH
@@ -28,12 +28,8 @@ red o falta de login, se reporta y se sigue: esto no bloquea la apertura.
    ```
    gh auth status --active --hostname github.com
    ```
-   Si la cuenta activa no es `educaneza`:
-   ```
-   gh auth switch --hostname github.com --user educaneza
-   ```
-   Avisa a Jorge de que el cambio es global: afecta a las otras terminales (Aulia, barber-saas)
-   hasta que vuelva a cambiarla.
+   Si la cuenta activa no es `educaneza`, **no la cambies**: avísale a Jorge y pregúntale. El cambio
+   (`gh auth switch --hostname github.com --user educaneza`) es global y afecta a sus otras terminales.
 2. **Git local**: solo se revisa, no se cambia.
    - `git remote get-url origin` debe ser `git@github-educaneza:educaneza/seprn-sitio.git`.
    - `git config user.email` debe ser `otde.nezahualcoyotl@gmail.com`. Si es otro, **no lo
